@@ -24,6 +24,8 @@
 #include <sensor_msgs/BatteryState.h>
 #include <geometry_msgs/PoseStamped.h>
 
+#include <cmath>
+
 namespace drone_rviz_plugin
 {
 
@@ -67,7 +69,7 @@ private:
     ros::Subscriber battery_sub_;
     ros::Subscriber pose_sub_;
 
-    // PositionTarget 发布器（替代位置 Pose 的 setpoint）
+    // PositionTarget 发布器（PX4 内部控制器）
     ros::Publisher raw_sp_pub_;
 
     // 回调
@@ -95,11 +97,11 @@ private:
     // 飞行规格
     QLineEdit* spec_cruise_xy_speed_;   // m/s
     QLineEdit* spec_cruise_z_speed_;    // m/s
-    QLineEdit* spec_yaw_rate_;          // deg/s（仅展示；本实现保持 yaw）
+    QLineEdit* spec_yaw_rate_;          // deg/s（信息展示）
     QLineEdit* spec_pos_tolerance_;     // m
     QLineEdit* spec_timeout_s_;         // s
 
-    // Goto 目标
+    // 目标
     QLineEdit* goal_x_;
     QLineEdit* goal_y_;
     QLineEdit* goal_z_;
@@ -116,18 +118,20 @@ private:
     sensor_msgs::BatteryState battery_state_;
     geometry_msgs::PoseStamped current_pose_;
 
-    // Goto 状态
-    bool goto_active_ = false;
+    // 导航状态
+    bool goto_active_ = false;      // 正在导航到目标
+    bool hold_active_ = false;      // 到达后保持悬停（持续发送 setpoint）
     ros::Time goto_start_time_;
     geometry_msgs::PoseStamped target_pose_; // 仅保存目标（ENU）
 
     // 起飞辅助（速度上升）
     double min_takeoff_alt_ = 1.0;  // 若当前高度低于此值，优先用 vz>0 拉升
-    double ascend_vz_cap_   = 1.5;  // 上升速度上限（m/s）
+    double ascend_vz_cap_   = 1.5;  // 安全上限（m/s）
 
     // 帮助方法
     bool ensure_offboard_and_armed();
     inline double deg2rad(double d) const { return d * M_PI / 180.0; }
+    double get_target_yaw_rad() const;
 
     // 发送 PositionTarget（两种形态）
     void send_position_target(double x, double y, double z, double yaw_rad);

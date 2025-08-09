@@ -6,26 +6,12 @@
 
 #IncludeRegexTransform: 
 
-/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/WA6XZA3RFV/moc_drone_control_panel.cpp
-panels/drone_control_panel.h
-/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/WA6XZA3RFV/panels/drone_control_panel.h
-QtCore/qbytearray.h
--
-QtCore/qmetatype.h
--
-
-/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/mocs_compilation.cpp
-WA6XZA3RFV/moc_drone_control_panel.cpp
-/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/WA6XZA3RFV/moc_drone_control_panel.cpp
-
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.cpp
 drone_control_panel.h
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.h
 pluginlib/class_list_macros.h
 -
 QMessageBox
--
-cmath
 -
 algorithm
 -
@@ -70,6 +56,8 @@ mavros_msgs/PositionTarget.h
 sensor_msgs/BatteryState.h
 -
 geometry_msgs/PoseStamped.h
+-
+cmath
 -
 
 /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandBool.h

@@ -1,7 +1,6 @@
 #include "drone_control_panel.h"
 #include <pluginlib/class_list_macros.h>
 #include <QMessageBox>
-#include <cmath>
 #include <algorithm>
 
 namespace drone_rviz_plugin
@@ -28,6 +27,7 @@ DroneControlPanel::~DroneControlPanel() = default;
 
 void DroneControlPanel::setup_ui()
 {
+    // 只在这里创建一次 main_layout
     QVBoxLayout* main_layout = new QVBoxLayout;
 
     // ===== 状态显示组 =====
@@ -127,7 +127,7 @@ void DroneControlPanel::setup_ui()
     goto_layout->addWidget(stop_goto_button_, 2, 2, 1, 2);
     goto_group->setLayout(goto_layout);
 
-    // 布局
+    // ===== 统一加入主布局并设置 =====
     main_layout->addWidget(status_group);
     main_layout->addWidget(control_group);
     main_layout->addWidget(spec_group);
@@ -135,7 +135,7 @@ void DroneControlPanel::setup_ui()
     main_layout->addStretch();
     setLayout(main_layout);
 
-    // 信号槽
+    // 连接信号槽
     connect(arm_button_, SIGNAL(clicked()), this, SLOT(on_arm_button_clicked()));
     connect(disarm_button_, SIGNAL(clicked()), this, SLOT(on_disarm_button_clicked()));
     connect(takeoff_button_, SIGNAL(clicked()), this, SLOT(on_takeoff_button_clicked()));
@@ -293,7 +293,6 @@ void DroneControlPanel::send_position_target(double x, double y, double z, doubl
         mavros_msgs::PositionTarget::FORCE |
         mavros_msgs::PositionTarget::IGNORE_YAW_RATE;
 
-    // 注意：MAVROS 会在 ENU/NED 间转换，保持与 /mavros/local_position/pose 一致的坐标含义即可
     p.position.x = x;
     p.position.y = y;
     p.position.z = z;
@@ -327,11 +326,10 @@ void DroneControlPanel::send_velocity_target(double vx, double vy, double vz, do
     raw_sp_pub_.publish(p);
 }
 
-// 在进入 OFFBOARD 前连发若干 setpoint_raw（PX4 要求）
 bool DroneControlPanel::ensure_offboard_and_armed()
 {
-    // 预流：发送零速度（保持当前 yaw），~0.5s
-    double yaw_est = 0.0; // 若需要，从 current_pose 求 yaw；这里简化为 0
+    // 预流：发送零速度（保持当前 yaw）~0.5s
+    double yaw_est = 0.0; // 简化；如需可从 current_pose 解算
     for (int i = 0; i < 20; ++i) {
         send_velocity_target(0.0, 0.0, 0.0, yaw_est);
         ros::Duration(0.025).sleep();
@@ -347,6 +345,14 @@ bool DroneControlPanel::ensure_offboard_and_armed()
             return false;
     }
     return true;
+}
+
+double DroneControlPanel::get_target_yaw_rad() const
+{
+    // 从目标四元数取 yaw（仅 z,w 用于绕 Z 旋转）
+    double sz = target_pose_.pose.orientation.z;
+    double cw = target_pose_.pose.orientation.w;
+    return std::atan2(2.0 * cw * sz, 1.0 - 2.0 * sz * sz);
 }
 
 // ===== Goto: 使用 setpoint_raw/local =====
@@ -393,6 +399,7 @@ void DroneControlPanel::on_goto_button_clicked()
     }
 
     goto_active_ = true;
+    hold_active_ = false;
     goto_start_time_ = ros::Time::now();
 
     QMessageBox::information(this, "开始", "已开始飞往目标点（PositionTarget）");
@@ -400,12 +407,26 @@ void DroneControlPanel::on_goto_button_clicked()
 
 void DroneControlPanel::on_stop_goto_button_clicked()
 {
+    // 停止一切自动发送，交由飞手/模式控制（注意：若仍在 OFFBOARD，建议立即切 POSCTL 或 ALTCTL）
     goto_active_ = false;
-    QMessageBox::information(this, "停止", "已停止前往目标");
+    hold_active_ = false;
+    QMessageBox::information(this, "停止", "已停止前往/悬停保持");
 }
 
 void DroneControlPanel::publish_setpoint_tick()
 {
+    // 若在“保持悬停”状态：持续发送位置保持，防止 OFFBOARD 失联降落
+    if (hold_active_) {
+        double yaw = get_target_yaw_rad();
+        send_position_target(
+            target_pose_.pose.position.x,
+            target_pose_.pose.position.y,
+            target_pose_.pose.position.z,
+            yaw
+        );
+        return;
+    }
+
     if (!goto_active_) return;
 
     const double tol = std::max(0.01, spec_pos_tolerance_->text().toDouble());
@@ -427,55 +448,41 @@ void DroneControlPanel::publish_setpoint_tick()
 
     const double dist_xy = std::hypot(dx, dy);
     const double dist_z  = std::abs(dz);
-    const double dist_3d = std::sqrt(dx*dx + dy*dy + dz*dz);
 
     // 目标偏航
-    double yaw = 0.0;
-    {
-        // 从 target_pose 取 yaw（只用 z,w）
-        double sz = target_pose_.pose.orientation.z;
-        double cw = target_pose_.pose.orientation.w;
-        yaw = std::atan2(2.0 * cw * sz, 1.0 - 2.0 * sz * sz); // Z 轴 yaw
-    }
+    double yaw = get_target_yaw_rad();
 
-    // 完成判据
+    // 完成判据：进入容差，切换到“保持悬停”并持续发 setpoint
     if (dist_xy <= tol && dist_z <= tol) {
-    #if 1
-        // 用位置保持在精确目标点
-        send_position_target(tx, ty, tz, yaw);
-    #else
-        // 或保持零速度（等效悬停）
-        send_velocity_target(0.0, 0.0, 0.0, yaw);
-    #endif
         goto_active_ = false;
-        QMessageBox::information(this, "到达", "已到达目标点并悬停");
+        hold_active_ = true;  // 关键点：持续保持，防止降落
+        QMessageBox::information(this, "到达", "已到达目标点，进入悬停保持");
         return;
     }
 
     // 超时
     if ((ros::Time::now() - goto_start_time_).toSec() > timeout_s) {
         goto_active_ = false;
+        hold_active_ = false;
         QMessageBox::warning(this, "超时", "前往目标超时，已停止。");
         return;
     }
 
     // 起步阶段：若高度过低，优先竖直上升（帮助离地）
     if (cz < min_takeoff_alt_) {
-        double vz = std::clamp(vz_max, 0.3, ascend_vz_cap_); // 安全上限
-        send_velocity_target(0.0, 0.0, vz, yaw);
+        double vz_cmd = std::min(std::max(vz_max, 0.3), ascend_vz_cap_); // 无 C++17 clamp
+        send_velocity_target(0.0, 0.0, vz_cmd, yaw);
         return;
     }
 
     // 常规阶段：速度型引导靠近（限幅 vx/vy/vz）
-    // 方向单位向量（XY）
     double ux = 0.0, uy = 0.0, uz = 0.0;
-    if (dist_xy > 1e-3) {
+    if (dist_xy > 1e-6) {
         ux = dx / dist_xy;
         uy = dy / dist_xy;
     }
     uz = (dz > 0) ? 1.0 : -1.0;
 
-    // 速度指令（若已接近则比例缩小）
     double vx = (dist_xy > tol) ? ux * vxy_max : 0.0;
     double vy = (dist_xy > tol) ? uy * vxy_max : 0.0;
     double vz = (dist_z  > tol) ? uz * vz_max  : 0.0;
@@ -483,12 +490,12 @@ void DroneControlPanel::publish_setpoint_tick()
     // 距离很近时减速接近（简单线性缩放）
     const double slow_radius = std::max(0.5, 3.0 * tol);
     if (dist_xy < slow_radius) {
-        double scale = std::clamp(dist_xy / slow_radius, 0.1, 1.0);
+        double scale = std::min(std::max(dist_xy / slow_radius, 0.1), 1.0);
         vx *= scale;
         vy *= scale;
     }
     if (dist_z < slow_radius) {
-        double scale = std::clamp(dist_z / slow_radius, 0.1, 1.0);
+        double scale = std::min(std::max(dist_z / slow_radius, 0.1), 1.0);
         vz *= scale;
     }
 
