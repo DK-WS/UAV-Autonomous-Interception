@@ -25,6 +25,8 @@ pluginlib/class_list_macros.h
 -
 QMessageBox
 -
+cmath
+-
 
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.h
 QWidget
@@ -32,6 +34,8 @@ QWidget
 QVBoxLayout
 -
 QHBoxLayout
+-
+QGridLayout
 -
 QPushButton
 -
@@ -46,6 +50,8 @@ QGroupBox
 QTimer
 -
 rviz/panel.h
+-
+rviz/config.h
 -
 ros/ros.h
 -
@@ -2151,6 +2157,10 @@ QtGui/qwindowdefs_win.h
 /usr/include/x86_64-linux-gnu/qt5/QtGui/qwindowdefs_win.h
 QtGui/qtguiglobal.h
 -
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGridLayout
+qgridlayout.h
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgridlayout.h
 
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGroupBox
 qgroupbox.h
