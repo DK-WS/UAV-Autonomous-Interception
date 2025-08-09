@@ -1,0 +1,9 @@
+<library path="lib/libdrone_rviz_plugin">
+  <class name="drone_rviz_plugin/DroneControlPanel"
+         type="drone_rviz_plugin::DroneControlPanel"
+         base_class_type="rviz::Panel">
+    <description>
+      A panel for controlling drone operations including arm/disarm, takeoff, land, and mode switching.
+    </description>
+  </class>
+</library>

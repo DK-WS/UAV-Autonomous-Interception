@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 仅启动GUI界面 -->
+    <node name="drone_gui_node" pkg="drone_gui" type="node" output="screen" respawn="false"/>
+</launch>

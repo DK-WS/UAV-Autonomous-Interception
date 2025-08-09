@@ -1,0 +1,8 @@
+prefix=/home/tj/drone_ws/install
+
+Name: drone_rviz_plugin
+Description: Description of drone_rviz_plugin
+Version: 1.0.0
+Cflags: -I${prefix}/include
+Libs: -L${prefix}/lib -ldrone_rviz_plugin
+Requires: roscpp rospy rviz std_msgs geometry_msgs mavros_msgs sensor_msgs
