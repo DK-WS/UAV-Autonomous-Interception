@@ -10,6 +10,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOL.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/PositionTarget.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetMode.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeResponse.h
@@ -18,6 +19,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/Pose.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/PoseStamped.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/Quaternion.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/Vector3.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/advertise_options.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/advertise_service_options.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/assert.h
@@ -223,6 +225,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOL.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/PositionTarget.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetMode.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeResponse.h
@@ -237,6 +240,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/Pose.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/PoseStamped.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/Quaternion.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/Vector3.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/pluginlib/class_list_macros.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/pluginlib/class_list_macros.hpp
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/ros/advertise_options.h

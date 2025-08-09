@@ -2,6 +2,7 @@
 #include <pluginlib/class_list_macros.h>
 #include <QMessageBox>
 #include <cmath>
+#include <algorithm>
 
 namespace drone_rviz_plugin
 {
@@ -17,7 +18,7 @@ DroneControlPanel::DroneControlPanel(QWidget* parent)
     connect(update_timer_, SIGNAL(timeout()), this, SLOT(update_status()));
     update_timer_->start(100);
 
-    // 新增：setpoint 发布 20 Hz
+    // 指令发布 20 Hz
     setpoint_timer_ = new QTimer(this);
     connect(setpoint_timer_, SIGNAL(timeout()), this, SLOT(publish_setpoint_tick()));
     setpoint_timer_->start(50);
@@ -53,18 +54,16 @@ void DroneControlPanel::setup_ui()
     status_layout->addWidget(position_label_);
     status_group->setLayout(status_layout);
 
-    // ===== 控制按钮组 =====
+    // ===== 基础控制组 =====
     QGroupBox* control_group = new QGroupBox("飞行控制");
     QVBoxLayout* control_layout = new QVBoxLayout;
 
-    // 解锁/锁定
     QHBoxLayout* arm_layout = new QHBoxLayout;
     arm_button_ = new QPushButton("解锁");
     disarm_button_ = new QPushButton("锁定");
     arm_layout->addWidget(arm_button_);
     arm_layout->addWidget(disarm_button_);
 
-    // 起飞设置
     QHBoxLayout* takeoff_layout = new QHBoxLayout;
     QLabel* altitude_label = new QLabel("起飞高度(m):");
     takeoff_altitude_ = new QLineEdit("2.0");
@@ -85,7 +84,7 @@ void DroneControlPanel::setup_ui()
     control_layout->addWidget(mission_button_);
     control_group->setLayout(control_layout);
 
-    // ===== 新增：飞行规格/限制 =====
+    // ===== 飞行规格/限制 =====
     QGroupBox* spec_group = new QGroupBox("飞行规格 / 限制");
     QGridLayout* spec_layout = new QGridLayout;
     spec_cruise_xy_speed_ = new QLineEdit("2.0"); // m/s
@@ -106,7 +105,7 @@ void DroneControlPanel::setup_ui()
     spec_layout->addWidget(spec_timeout_s_, 2, 1);
     spec_group->setLayout(spec_layout);
 
-    // ===== 新增：飞往固定点 =====
+    // ===== 飞往固定点 =====
     QGroupBox* goto_group = new QGroupBox("飞往固定点 (ENU, 本地坐标)");
     QGridLayout* goto_layout = new QGridLayout;
     goal_x_ = new QLineEdit("0.0");
@@ -128,23 +127,21 @@ void DroneControlPanel::setup_ui()
     goto_layout->addWidget(stop_goto_button_, 2, 2, 1, 2);
     goto_group->setLayout(goto_layout);
 
-    // 布局顺序可按需调整
+    // 布局
     main_layout->addWidget(status_group);
     main_layout->addWidget(control_group);
     main_layout->addWidget(spec_group);
     main_layout->addWidget(goto_group);
     main_layout->addStretch();
-
     setLayout(main_layout);
 
-    // 连接信号槽
+    // 信号槽
     connect(arm_button_, SIGNAL(clicked()), this, SLOT(on_arm_button_clicked()));
     connect(disarm_button_, SIGNAL(clicked()), this, SLOT(on_disarm_button_clicked()));
     connect(takeoff_button_, SIGNAL(clicked()), this, SLOT(on_takeoff_button_clicked()));
     connect(land_button_, SIGNAL(clicked()), this, SLOT(on_land_button_clicked()));
     connect(offboard_button_, SIGNAL(clicked()), this, SLOT(on_offboard_button_clicked()));
     connect(mission_button_, SIGNAL(clicked()), this, SLOT(on_mission_button_clicked()));
-
     connect(goto_button_, SIGNAL(clicked()), this, SLOT(on_goto_button_clicked()));
     connect(stop_goto_button_, SIGNAL(clicked()), this, SLOT(on_stop_goto_button_clicked()));
 }
@@ -162,8 +159,8 @@ void DroneControlPanel::setup_ros()
     battery_sub_ = nh_.subscribe("mavros/battery", 10, &DroneControlPanel::battery_callback, this);
     pose_sub_    = nh_.subscribe("mavros/local_position/pose", 10, &DroneControlPanel::pose_callback, this);
 
-    // 新增：位置 setpoint 发布（本地 ENU）
-    setpoint_pub_ = nh_.advertise<geometry_msgs::PoseStamped>("mavros/setpoint_position/local", 10);
+    // setpoint_raw/local 发布器（PX4 内部控制器）
+    raw_sp_pub_ = nh_.advertise<mavros_msgs::PositionTarget>("mavros/setpoint_raw/local", 10);
 }
 
 void DroneControlPanel::state_callback(const mavros_msgs::State::ConstPtr& msg)
@@ -183,7 +180,6 @@ void DroneControlPanel::pose_callback(const geometry_msgs::PoseStamped::ConstPtr
 
 void DroneControlPanel::update_status()
 {
-    // 连接状态
     if (current_state_.connected) {
         connection_status_->setText("连接状态: 已连接");
         connection_status_->setStyleSheet("color: green");
@@ -192,10 +188,8 @@ void DroneControlPanel::update_status()
         connection_status_->setStyleSheet("color: red");
     }
 
-    // 飞行模式
     flight_mode_->setText(QString("飞行模式: %1").arg(QString::fromStdString(current_state_.mode)));
 
-    // 解锁状态
     if (current_state_.armed) {
         armed_status_->setText("解锁状态: 已解锁");
         armed_status_->setStyleSheet("color: green");
@@ -204,20 +198,14 @@ void DroneControlPanel::update_status()
         armed_status_->setStyleSheet("color: red");
     }
 
-    // 电池电量
     if (battery_state_.percentage > 0) {
         int percentage = static_cast<int>(battery_state_.percentage * 100);
         battery_bar_->setValue(percentage);
-        if (percentage > 30) {
-            battery_bar_->setStyleSheet("");
-        } else if (percentage > 15) {
-            battery_bar_->setStyleSheet("QProgressBar::chunk { background-color: orange; }");
-        } else {
-            battery_bar_->setStyleSheet("QProgressBar::chunk { background-color: red; }");
-        }
+        if (percentage > 30) battery_bar_->setStyleSheet("");
+        else if (percentage > 15) battery_bar_->setStyleSheet("QProgressBar::chunk { background-color: orange; }");
+        else battery_bar_->setStyleSheet("QProgressBar::chunk { background-color: red; }");
     }
 
-    // 位姿信息
     altitude_label_->setText(QString("高度: %1 m").arg(current_pose_.pose.position.z, 0, 'f', 2));
     position_label_->setText(QString("位置: (%1, %2, %3)")
                              .arg(current_pose_.pose.position.x, 0, 'f', 2)
@@ -231,92 +219,128 @@ void DroneControlPanel::on_arm_button_clicked()
 {
     mavros_msgs::CommandBool arm_cmd;
     arm_cmd.request.value = true;
-    if (arming_client_.call(arm_cmd) && arm_cmd.response.success) {
+    if (arming_client_.call(arm_cmd) && arm_cmd.response.success)
         QMessageBox::information(this, "成功", "无人机解锁成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "无人机解锁失败");
-    }
 }
 
 void DroneControlPanel::on_disarm_button_clicked()
 {
     mavros_msgs::CommandBool arm_cmd;
     arm_cmd.request.value = false;
-    if (arming_client_.call(arm_cmd) && arm_cmd.response.success) {
+    if (arming_client_.call(arm_cmd) && arm_cmd.response.success)
         QMessageBox::information(this, "成功", "无人机锁定成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "无人机锁定失败");
-    }
 }
 
 void DroneControlPanel::on_takeoff_button_clicked()
 {
     mavros_msgs::CommandTOL takeoff_cmd;
     takeoff_cmd.request.altitude = takeoff_altitude_->text().toFloat();
-    if (takeoff_client_.call(takeoff_cmd) && takeoff_cmd.response.success) {
+    if (takeoff_client_.call(takeoff_cmd) && takeoff_cmd.response.success)
         QMessageBox::information(this, "成功", "起飞命令发送成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "起飞命令发送失败");
-    }
 }
 
 void DroneControlPanel::on_land_button_clicked()
 {
     mavros_msgs::CommandTOL land_cmd;
-    if (land_client_.call(land_cmd) && land_cmd.response.success) {
+    if (land_client_.call(land_cmd) && land_cmd.response.success)
         QMessageBox::information(this, "成功", "降落命令发送成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "降落命令发送失败");
-    }
 }
 
 void DroneControlPanel::on_offboard_button_clicked()
 {
     mavros_msgs::SetMode mode_cmd;
     mode_cmd.request.custom_mode = "OFFBOARD";
-    if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent) {
+    if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent)
         QMessageBox::information(this, "成功", "切换到OFFBOARD模式成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "切换到OFFBOARD模式失败");
-    }
 }
 
 void DroneControlPanel::on_mission_button_clicked()
 {
     mavros_msgs::SetMode mode_cmd;
     mode_cmd.request.custom_mode = "AUTO.MISSION";
-    if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent) {
+    if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent)
         QMessageBox::information(this, "成功", "切换到任务模式成功");
-    } else {
+    else
         QMessageBox::warning(this, "失败", "切换到任务模式失败");
-    }
 }
 
-// ===== 帮助方法 =====
+// ===== 帮助：PositionTarget 发送 =====
 
-void DroneControlPanel::send_pose(const geometry_msgs::PoseStamped& p)
+void DroneControlPanel::send_position_target(double x, double y, double z, double yaw_rad)
 {
-    setpoint_pub_.publish(p);
+    mavros_msgs::PositionTarget p;
+    p.header.stamp = ros::Time::now();
+    p.coordinate_frame = mavros_msgs::PositionTarget::FRAME_LOCAL_NED;
+
+    // 仅使用 位置 + yaw
+    p.type_mask =
+        mavros_msgs::PositionTarget::IGNORE_VX |
+        mavros_msgs::PositionTarget::IGNORE_VY |
+        mavros_msgs::PositionTarget::IGNORE_VZ |
+        mavros_msgs::PositionTarget::IGNORE_AFX |
+        mavros_msgs::PositionTarget::IGNORE_AFY |
+        mavros_msgs::PositionTarget::IGNORE_AFZ |
+        mavros_msgs::PositionTarget::FORCE |
+        mavros_msgs::PositionTarget::IGNORE_YAW_RATE;
+
+    // 注意：MAVROS 会在 ENU/NED 间转换，保持与 /mavros/local_position/pose 一致的坐标含义即可
+    p.position.x = x;
+    p.position.y = y;
+    p.position.z = z;
+    p.yaw = yaw_rad;
+
+    raw_sp_pub_.publish(p);
 }
 
+void DroneControlPanel::send_velocity_target(double vx, double vy, double vz, double yaw_rad)
+{
+    mavros_msgs::PositionTarget p;
+    p.header.stamp = ros::Time::now();
+    p.coordinate_frame = mavros_msgs::PositionTarget::FRAME_LOCAL_NED;
+
+    // 仅使用 速度 + yaw
+    p.type_mask =
+        mavros_msgs::PositionTarget::IGNORE_PX |
+        mavros_msgs::PositionTarget::IGNORE_PY |
+        mavros_msgs::PositionTarget::IGNORE_PZ |
+        mavros_msgs::PositionTarget::IGNORE_AFX |
+        mavros_msgs::PositionTarget::IGNORE_AFY |
+        mavros_msgs::PositionTarget::IGNORE_AFZ |
+        mavros_msgs::PositionTarget::FORCE |
+        mavros_msgs::PositionTarget::IGNORE_YAW_RATE;
+
+    p.velocity.x = vx;
+    p.velocity.y = vy;
+    p.velocity.z = vz;
+    p.yaw = yaw_rad;
+
+    raw_sp_pub_.publish(p);
+}
+
+// 在进入 OFFBOARD 前连发若干 setpoint_raw（PX4 要求）
 bool DroneControlPanel::ensure_offboard_and_armed()
 {
-    // 预发 setpoint（PX4 要求在进入 OFFBOARD 前已连续发送 setpoint）
-    geometry_msgs::PoseStamped pre = current_pose_;
-    pre.header.stamp = ros::Time::now();
-    pre.header.frame_id = current_pose_.header.frame_id.empty() ? "map" : current_pose_.header.frame_id;
-
-    for (int i = 0; i < 20; ++i) {      // ~0.5s
-        send_pose(pre);
+    // 预流：发送零速度（保持当前 yaw），~0.5s
+    double yaw_est = 0.0; // 若需要，从 current_pose 求 yaw；这里简化为 0
+    for (int i = 0; i < 20; ++i) {
+        send_velocity_target(0.0, 0.0, 0.0, yaw_est);
         ros::Duration(0.025).sleep();
     }
 
-    // 切换 OFFBOARD
     mavros_msgs::SetMode mode_cmd; mode_cmd.request.custom_mode = "OFFBOARD";
     if (!(set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent))
         return false;
 
-    // 若未解锁则解锁
     if (!current_state_.armed) {
         mavros_msgs::CommandBool arm_cmd; arm_cmd.request.value = true;
         if (!(arming_client_.call(arm_cmd) && arm_cmd.response.success))
@@ -325,7 +349,7 @@ bool DroneControlPanel::ensure_offboard_and_armed()
     return true;
 }
 
-// ===== 新增：Goto 控制 =====
+// ===== Goto: 使用 setpoint_raw/local =====
 
 void DroneControlPanel::on_goto_button_clicked()
 {
@@ -334,47 +358,35 @@ void DroneControlPanel::on_goto_button_clicked()
         return;
     }
 
-    // 简单电量保护
     if (battery_state_.percentage > 0 && battery_state_.percentage < 0.15) {
         QMessageBox::warning(this, "电量过低", "电池低于15%，取消前往。");
         return;
     }
 
-    // 解析目标
     bool okx=false, oky=false, okz=false, okyaw=false;
     double gx = goal_x_->text().toDouble(&okx);
     double gy = goal_y_->text().toDouble(&oky);
     double gz = goal_z_->text().toDouble(&okz);
     double yaw_deg = goal_yaw_deg_->text().toDouble(&okyaw);
-
     if (!(okx && oky && okz && okyaw)) {
-        QMessageBox::warning(this, "输入错误", "请输入有效的目标坐标和偏航角。");
+        QMessageBox::warning(this, "输入错误", "请输入有效的目标坐标与偏航角度。");
         return;
     }
 
-    // 读规格（有默认下限）
-    double vxy = std::max(0.1, spec_cruise_xy_speed_->text().toDouble());
-    double vz  = std::max(0.1, spec_cruise_z_speed_->text().toDouble());
-    double tol = std::max(0.01, spec_pos_tolerance_->text().toDouble());
-    double timeout_s = std::max(1.0, spec_timeout_s_->text().toDouble());
-    Q_UNUSED(vxy); Q_UNUSED(vz); // 实际在 tick 中读取
-
-    // 目标位姿（本地 ENU）
+    // 保存目标（用于后续 yaw & 收敛判定）
     target_pose_.header.frame_id = current_pose_.header.frame_id.empty() ? "map" : current_pose_.header.frame_id;
     target_pose_.pose.position.x = gx;
     target_pose_.pose.position.y = gy;
     target_pose_.pose.position.z = gz;
 
-    // Yaw(度) -> 四元数（Z 轴旋转）
-    double yaw = yaw_deg * M_PI / 180.0;
+    double yaw = deg2rad(yaw_deg);
     double cy = std::cos(yaw * 0.5);
     double sy = std::sin(yaw * 0.5);
-    target_pose_.pose.orientation.x = 0.0;
-    target_pose_.pose.orientation.y = 0.0;
+    target_pose_.pose.orientation.x = 0;
+    target_pose_.pose.orientation.y = 0;
     target_pose_.pose.orientation.z = sy;
     target_pose_.pose.orientation.w = cy;
 
-    // 确保 OFFBOARD & 解锁
     if (!ensure_offboard_and_armed()) {
         QMessageBox::warning(this, "失败", "切换 OFFBOARD 或解锁失败");
         return;
@@ -383,11 +395,7 @@ void DroneControlPanel::on_goto_button_clicked()
     goto_active_ = true;
     goto_start_time_ = ros::Time::now();
 
-    // 立即发一次目标，减少首帧延迟
-    target_pose_.header.stamp = ros::Time::now();
-    send_pose(target_pose_);
-
-    QMessageBox::information(this, "开始", "已开始飞往目标点 (OFFBOARD)");
+    QMessageBox::information(this, "开始", "已开始飞往目标点（PositionTarget）");
 }
 
 void DroneControlPanel::on_stop_goto_button_clicked()
@@ -400,7 +408,6 @@ void DroneControlPanel::publish_setpoint_tick()
 {
     if (!goto_active_) return;
 
-    // 从 UI 读取容差/超时/速度
     const double tol = std::max(0.01, spec_pos_tolerance_->text().toDouble());
     const double timeout_s = std::max(1.0, spec_timeout_s_->text().toDouble());
     const double vxy_max = std::max(0.1, spec_cruise_xy_speed_->text().toDouble());
@@ -420,62 +427,75 @@ void DroneControlPanel::publish_setpoint_tick()
 
     const double dist_xy = std::hypot(dx, dy);
     const double dist_z  = std::abs(dz);
+    const double dist_3d = std::sqrt(dx*dx + dy*dy + dz*dz);
 
-    // 到达判据
+    // 目标偏航
+    double yaw = 0.0;
+    {
+        // 从 target_pose 取 yaw（只用 z,w）
+        double sz = target_pose_.pose.orientation.z;
+        double cw = target_pose_.pose.orientation.w;
+        yaw = std::atan2(2.0 * cw * sz, 1.0 - 2.0 * sz * sz); // Z 轴 yaw
+    }
+
+    // 完成判据
     if (dist_xy <= tol && dist_z <= tol) {
-        geometry_msgs::PoseStamped hold = target_pose_;
-        hold.header.stamp = ros::Time::now();
-        send_pose(hold);
+    #if 1
+        // 用位置保持在精确目标点
+        send_position_target(tx, ty, tz, yaw);
+    #else
+        // 或保持零速度（等效悬停）
+        send_velocity_target(0.0, 0.0, 0.0, yaw);
+    #endif
         goto_active_ = false;
         QMessageBox::information(this, "到达", "已到达目标点并悬停");
         return;
     }
 
-    // 超时判据
+    // 超时
     if ((ros::Time::now() - goto_start_time_).toSec() > timeout_s) {
         goto_active_ = false;
         QMessageBox::warning(this, "超时", "前往目标超时，已停止。");
         return;
     }
 
-    // 计算下一 setpoint（限步前进）
-    const double dt = 0.05; // 20 Hz
-    const double step_xy = vxy_max * dt;
-    const double step_z  = vz_max  * dt;
-
-    geometry_msgs::PoseStamped next = current_pose_;
-    next.header.stamp = ros::Time::now();
-    next.header.frame_id = target_pose_.header.frame_id;
-
-    // XY 方向
-    if (dist_xy > tol) {
-        double ux = dx / (dist_xy + 1e-6);
-        double uy = dy / (dist_xy + 1e-6);
-        double move_xy = std::min(step_xy, dist_xy);
-        next.pose.position.x = cx + ux * move_xy;
-        next.pose.position.y = cy + uy * move_xy;
-    } else {
-        next.pose.position.x = cx;
-        next.pose.position.y = cy;
+    // 起步阶段：若高度过低，优先竖直上升（帮助离地）
+    if (cz < min_takeoff_alt_) {
+        double vz = std::clamp(vz_max, 0.3, ascend_vz_cap_); // 安全上限
+        send_velocity_target(0.0, 0.0, vz, yaw);
+        return;
     }
 
-    // Z 方向
-    if (dist_z > tol) {
-        double uz = (dz > 0) ? 1.0 : -1.0;
-        double move_z = std::min(step_z, dist_z);
-        next.pose.position.z = cz + uz * move_z;
-    } else {
-        next.pose.position.z = cz;
+    // 常规阶段：速度型引导靠近（限幅 vx/vy/vz）
+    // 方向单位向量（XY）
+    double ux = 0.0, uy = 0.0, uz = 0.0;
+    if (dist_xy > 1e-3) {
+        ux = dx / dist_xy;
+        uy = dy / dist_xy;
+    }
+    uz = (dz > 0) ? 1.0 : -1.0;
+
+    // 速度指令（若已接近则比例缩小）
+    double vx = (dist_xy > tol) ? ux * vxy_max : 0.0;
+    double vy = (dist_xy > tol) ? uy * vxy_max : 0.0;
+    double vz = (dist_z  > tol) ? uz * vz_max  : 0.0;
+
+    // 距离很近时减速接近（简单线性缩放）
+    const double slow_radius = std::max(0.5, 3.0 * tol);
+    if (dist_xy < slow_radius) {
+        double scale = std::clamp(dist_xy / slow_radius, 0.1, 1.0);
+        vx *= scale;
+        vy *= scale;
+    }
+    if (dist_z < slow_radius) {
+        double scale = std::clamp(dist_z / slow_radius, 0.1, 1.0);
+        vz *= scale;
     }
 
-    // 采用目标偏航
-    next.pose.orientation = target_pose_.pose.orientation;
-
-    // 发布
-    send_pose(next);
+    send_velocity_target(vx, vy, vz, yaw);
 }
 
-// ===== RViz 面板存取（可按需扩展存储 UI 值） =====
+// ===== RViz 面板存取（可扩展存储 UI 值） =====
 void DroneControlPanel::load(const rviz::Config& config)
 {
     rviz::Panel::load(config);

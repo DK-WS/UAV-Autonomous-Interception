@@ -20,6 +20,7 @@
 #include <mavros_msgs/CommandTOL.h>
 #include <mavros_msgs/SetMode.h>
 #include <mavros_msgs/State.h>
+#include <mavros_msgs/PositionTarget.h>
 #include <sensor_msgs/BatteryState.h>
 #include <geometry_msgs/PoseStamped.h>
 
@@ -47,7 +48,7 @@ private Q_SLOTS:
     void on_mission_button_clicked();
     void update_status();
 
-    // 新增：Goto 功能
+    // Goto 控制（使用 setpoint_raw/local）
     void on_goto_button_clicked();
     void on_stop_goto_button_clicked();
     void publish_setpoint_tick();
@@ -65,7 +66,9 @@ private:
     ros::Subscriber state_sub_;
     ros::Subscriber battery_sub_;
     ros::Subscriber pose_sub_;
-    ros::Publisher  setpoint_pub_;  // 新增：位置 setpoint 发布器
+
+    // PositionTarget 发布器（替代位置 Pose 的 setpoint）
+    ros::Publisher raw_sp_pub_;
 
     // 回调
     void state_callback(const mavros_msgs::State::ConstPtr& msg);
@@ -89,14 +92,14 @@ private:
 
     QLineEdit* takeoff_altitude_;
 
-    // 新增：飞行规格
+    // 飞行规格
     QLineEdit* spec_cruise_xy_speed_;   // m/s
     QLineEdit* spec_cruise_z_speed_;    // m/s
-    QLineEdit* spec_yaw_rate_;          // deg/s（信息展示）
+    QLineEdit* spec_yaw_rate_;          // deg/s（仅展示；本实现保持 yaw）
     QLineEdit* spec_pos_tolerance_;     // m
     QLineEdit* spec_timeout_s_;         // s
 
-    // 新增：Goto
+    // Goto 目标
     QLineEdit* goal_x_;
     QLineEdit* goal_y_;
     QLineEdit* goal_z_;
@@ -105,10 +108,10 @@ private:
     QPushButton* stop_goto_button_;
 
     // 定时器
-    QTimer* update_timer_;
-    QTimer* setpoint_timer_; // 20 Hz setpoint 发布
+    QTimer* update_timer_;    // 状态刷新（10Hz）
+    QTimer* setpoint_timer_;  // 指令发布（20Hz）
 
-    // 状态
+    // 状态变量
     mavros_msgs::State current_state_;
     sensor_msgs::BatteryState battery_state_;
     geometry_msgs::PoseStamped current_pose_;
@@ -116,11 +119,19 @@ private:
     // Goto 状态
     bool goto_active_ = false;
     ros::Time goto_start_time_;
-    geometry_msgs::PoseStamped target_pose_;
+    geometry_msgs::PoseStamped target_pose_; // 仅保存目标（ENU）
+
+    // 起飞辅助（速度上升）
+    double min_takeoff_alt_ = 1.0;  // 若当前高度低于此值，优先用 vz>0 拉升
+    double ascend_vz_cap_   = 1.5;  // 上升速度上限（m/s）
 
     // 帮助方法
     bool ensure_offboard_and_armed();
-    void send_pose(const geometry_msgs::PoseStamped& p);
+    inline double deg2rad(double d) const { return d * M_PI / 180.0; }
+
+    // 发送 PositionTarget（两种形态）
+    void send_position_target(double x, double y, double z, double yaw_rad);
+    void send_velocity_target(double vx, double vy, double vz, double yaw_rad);
 };
 
 } // namespace drone_rviz_plugin
