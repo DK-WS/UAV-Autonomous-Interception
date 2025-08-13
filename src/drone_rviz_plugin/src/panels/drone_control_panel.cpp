@@ -7,7 +7,7 @@ namespace drone_rviz_plugin
 {
 
 DroneControlPanel::DroneControlPanel(QWidget* parent)
-    : rviz::Panel(parent)
+    : rviz::Panel(parent), uav1_namespace_("uav1")  // 设置为UAV1
 {
     setup_ui();
     setup_ros();
@@ -331,28 +331,54 @@ void DroneControlPanel::setup_ui()
 
 void DroneControlPanel::setup_ros()
 {
-    // 服务客户端
-    arming_client_  = nh_.serviceClient<mavros_msgs::CommandBool>("mavros/cmd/arming");
-    takeoff_client_ = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/takeoff");
-    land_client_    = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/land");
-    set_mode_client_= nh_.serviceClient<mavros_msgs::SetMode>("mavros/set_mode");
-    reset_world_client_ = nh_.serviceClient<std_srvs::Empty>("/gazebo/reset_world");
+    // 构建话题前缀
+    std::string mavros_prefix = uav1_namespace_ + "/mavros/";
+     // 服务客户端
+    arming_client_  = nh_.serviceClient<mavros_msgs::CommandBool>(mavros_prefix + "cmd/arming");
+    takeoff_client_ = nh_.serviceClient<mavros_msgs::CommandTOL>(mavros_prefix + "cmd/takeoff");
+    land_client_    = nh_.serviceClient<mavros_msgs::CommandTOL>(mavros_prefix + "cmd/land");
+    set_mode_client_= nh_.serviceClient<mavros_msgs::SetMode>(mavros_prefix + "set_mode");
+    reset_world_client_ = nh_.serviceClient<std_srvs::Empty>("/gazebo/reset_world");  // 这个保持不变
 
     // 订阅者
-    state_sub_   = nh_.subscribe("mavros/state", 10, &DroneControlPanel::state_callback, this);
-    battery_sub_ = nh_.subscribe("mavros/battery", 10, &DroneControlPanel::battery_callback, this);
-    pose_sub_    = nh_.subscribe("mavros/local_position/pose", 10, &DroneControlPanel::pose_callback, this);
-    ekf_status_sub_ = nh_.subscribe("mavros/estimator_status", 10, &DroneControlPanel::ekf_status_callback, this);
+    state_sub_   = nh_.subscribe(mavros_prefix + "state", 10, &DroneControlPanel::state_callback, this);
+    battery_sub_ = nh_.subscribe(mavros_prefix + "battery", 10, &DroneControlPanel::battery_callback, this);
+    pose_sub_    = nh_.subscribe(mavros_prefix + "local_position/pose", 10, &DroneControlPanel::pose_callback, this);
+    ekf_status_sub_ = nh_.subscribe(mavros_prefix + "estimator_status", 10, &DroneControlPanel::ekf_status_callback, this);
 
     // setpoint_raw/local 发布器（PX4 内部控制器）
-    raw_sp_pub_ = nh_.advertise<mavros_msgs::PositionTarget>("mavros/setpoint_raw/local", 10);
+    raw_sp_pub_ = nh_.advertise<mavros_msgs::PositionTarget>(mavros_prefix + "setpoint_raw/local", 10);
     
-    // 轨迹显示发布器
-    trajectory_pub_ = nh_.advertise<nav_msgs::Path>("drone_trajectory_path", 10);
-    trajectory_marker_pub_ = nh_.advertise<visualization_msgs::Marker>("drone_trajectory_marker", 10);
+    // 轨迹显示发布器 - 添加UAV1前缀以区分不同无人机
+    trajectory_pub_ = nh_.advertise<nav_msgs::Path>(uav1_namespace_ + "_trajectory_path", 10);
+    trajectory_marker_pub_ = nh_.advertise<visualization_msgs::Marker>(uav1_namespace_ + "_trajectory_marker", 10);
     
     // 初始化轨迹路径
     trajectory_path_.header.frame_id = "map";  // 或者使用你的坐标系
+   
+
+    // // 服务客户端
+    // arming_client_  = nh_.serviceClient<mavros_msgs::CommandBool>("mavros/cmd/arming");
+    // takeoff_client_ = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/takeoff");
+    // land_client_    = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/land");
+    // set_mode_client_= nh_.serviceClient<mavros_msgs::SetMode>("mavros/set_mode");
+    // reset_world_client_ = nh_.serviceClient<std_srvs::Empty>("/gazebo/reset_world");
+
+    // // 订阅者
+    // state_sub_   = nh_.subscribe("mavros/state", 10, &DroneControlPanel::state_callback, this);
+    // battery_sub_ = nh_.subscribe("mavros/battery", 10, &DroneControlPanel::battery_callback, this);
+    // pose_sub_    = nh_.subscribe("mavros/local_position/pose", 10, &DroneControlPanel::pose_callback, this);
+    // ekf_status_sub_ = nh_.subscribe("mavros/estimator_status", 10, &DroneControlPanel::ekf_status_callback, this);
+
+    // // setpoint_raw/local 发布器（PX4 内部控制器）
+    // raw_sp_pub_ = nh_.advertise<mavros_msgs::PositionTarget>("mavros/setpoint_raw/local", 10);
+    
+    // // 轨迹显示发布器
+    // trajectory_pub_ = nh_.advertise<nav_msgs::Path>("drone_trajectory_path", 10);
+    // trajectory_marker_pub_ = nh_.advertise<visualization_msgs::Marker>("drone_trajectory_marker", 10);
+    
+    // // 初始化轨迹路径
+    // trajectory_path_.header.frame_id = "map";  // 或者使用你的坐标系
     
 
     // 初始化轨迹相关变量

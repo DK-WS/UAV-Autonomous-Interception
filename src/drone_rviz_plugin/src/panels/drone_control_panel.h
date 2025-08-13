@@ -55,6 +55,7 @@ public:
     void save(rviz::Config config) const override;
 
 private:
+    std::string uav1_namespace_;  // 无人机命名空间，如 "uav1"
     // ===== 轨迹相关常量（删除重复的定义，只保留这一份）=====
     static constexpr double TRAJECTORY_UPDATE_INTERVAL = 0.2;  // 200ms更新间隔
     static constexpr double TRAJECTORY_DISTANCE_THRESHOLD = 0.1; // 10cm距离阈值
