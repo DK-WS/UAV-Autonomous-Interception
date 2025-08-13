@@ -11,6 +11,7 @@
 #include <QProgressBar>
 #include <QGroupBox>
 #include <QTimer>
+#include <QMessageBox>
 
 #include <rviz/panel.h>
 #include <rviz/config.h>
@@ -21,8 +22,10 @@
 #include <mavros_msgs/SetMode.h>
 #include <mavros_msgs/State.h>
 #include <mavros_msgs/PositionTarget.h>
+#include <mavros_msgs/EstimatorStatus.h>
 #include <sensor_msgs/BatteryState.h>
 #include <geometry_msgs/PoseStamped.h>
+#include <std_srvs/Empty.h>
 
 #include <cmath>
 
@@ -56,23 +59,27 @@ private Q_SLOTS:  // 确保槽函数在 private Q_SLOTS 部分声明
     void publish_setpoint_tick();
 
     // 仿真复位按钮点击处理
-    void on_reset_world_button_clicked();  // 声明槽函数
+    void on_reset_world_button_clicked();
+
+    // 新增：EKF重置和等待
+    void on_reset_ekf_button_clicked();
 
 private:
-    QPushButton* reset_world_button_;  // 添加这个成员变量
     void setup_ui();
     void setup_ros();
 
     // ROS
-    ros::ServiceClient reset_world_client_;
     ros::NodeHandle nh_;
     ros::ServiceClient arming_client_;
     ros::ServiceClient takeoff_client_;
     ros::ServiceClient land_client_;
     ros::ServiceClient set_mode_client_;
+    ros::ServiceClient reset_world_client_;
+    
     ros::Subscriber state_sub_;
     ros::Subscriber battery_sub_;
     ros::Subscriber pose_sub_;
+    ros::Subscriber ekf_status_sub_;  // 新增：EKF状态订阅
 
     // PositionTarget 发布器（PX4 内部控制器）
     ros::Publisher raw_sp_pub_;
@@ -81,6 +88,7 @@ private:
     void state_callback(const mavros_msgs::State::ConstPtr& msg);
     void battery_callback(const sensor_msgs::BatteryState::ConstPtr& msg);
     void pose_callback(const geometry_msgs::PoseStamped::ConstPtr& msg);
+    void ekf_status_callback(const mavros_msgs::EstimatorStatus::ConstPtr& msg);  // 新增
 
     // UI 组件
     QPushButton* arm_button_;
@@ -89,10 +97,14 @@ private:
     QPushButton* land_button_;
     QPushButton* offboard_button_;
     QPushButton* mission_button_;
+    QPushButton* reset_world_button_;
+    QPushButton* reset_ekf_button_;  // 新增：EKF重置按钮
 
     QLabel* connection_status_;
     QLabel* flight_mode_;
     QLabel* armed_status_;
+    QLabel* ekf_status_label_;       // 新增：EKF状态显示
+    QLabel* pose_timestamp_label_;   // 新增：位置数据时间戳
     QProgressBar* battery_bar_;
     QLabel* altitude_label_;
     QLabel* position_label_;
@@ -122,6 +134,7 @@ private:
     mavros_msgs::State current_state_;
     sensor_msgs::BatteryState battery_state_;
     geometry_msgs::PoseStamped current_pose_;
+    mavros_msgs::EstimatorStatus ekf_status_;  // 新增：EKF状态
 
     // 导航状态
     bool goto_active_ = false;      // 正在导航到目标
@@ -133,10 +146,20 @@ private:
     double min_takeoff_alt_ = 1.0;  // 若当前高度低于此值，优先用 vz>0 拉升
     double ascend_vz_cap_   = 1.5;  // 安全上限（m/s）
 
+    // 新增：复位后等待状态
+    bool waiting_for_ekf_ = false;
+    ros::Time reset_time_;
+    const double EKF_WAIT_TIME = 5.0;  // 复位后等待EKF收敛的时间(秒)
+
     // 帮助方法
     bool ensure_offboard_and_armed();
+    bool check_preflight_conditions();     // 新增：预检查
+    bool check_ekf_ready();                // 新增：EKF就绪检查
+    void reset_ekf_origin();               // 新增：重置EKF原点
+    double get_current_yaw_rad() const;    // 新增：获取当前偏航角
     inline double deg2rad(double d) const { return d * M_PI / 180.0; }
     double get_target_yaw_rad() const;
+    bool check_ekf_ready_silent();
 
     // 发送 PositionTarget（两种形态）
     void send_position_target(double x, double y, double z, double yaw_rad);

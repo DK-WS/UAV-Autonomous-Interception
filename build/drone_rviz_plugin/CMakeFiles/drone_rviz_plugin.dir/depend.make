@@ -10,6 +10,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOL.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/EstimatorStatus.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/PositionTarget.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetMode.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeRequest.h
@@ -81,6 +82,9 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/rviz/rviz_export.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/sensor_msgs/BatteryState.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/Header.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/Empty.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyRequest.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyResponse.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap
@@ -197,12 +201,14 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QHBoxLayout
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLineEdit
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMessageBox
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QProgressBar
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QVBoxLayout
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QWidget
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qabstractbutton.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qboxlayout.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qdialog.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qframe.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgridlayout.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgroupbox.h
@@ -210,6 +216,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qlayout.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qlayoutitem.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qlineedit.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qmessagebox.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qprogressbar.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qpushbutton.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qsizepolicy.h
@@ -225,6 +232,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOL.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/CommandTOLResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/EstimatorStatus.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/PositionTarget.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetMode.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/SetModeRequest.h

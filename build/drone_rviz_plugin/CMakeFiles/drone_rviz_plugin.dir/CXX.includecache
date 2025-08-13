@@ -6,6 +6,18 @@
 
 #IncludeRegexTransform: 
 
+/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/WA6XZA3RFV/moc_drone_control_panel.cpp
+../../../../src/drone_rviz_plugin/src/panels/drone_control_panel.h
+/home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.h
+QtCore/qbytearray.h
+-
+QtCore/qmetatype.h
+-
+
+/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/mocs_compilation.cpp
+WA6XZA3RFV/moc_drone_control_panel.cpp
+/home/tj/drone_ws/build/drone_rviz_plugin/drone_rviz_plugin_autogen/WA6XZA3RFV/moc_drone_control_panel.cpp
+
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.cpp
 drone_control_panel.h
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.h
@@ -15,8 +27,6 @@ QMessageBox
 -
 algorithm
 -
-std_srvs/Empty.h
-/home/tj/drone_ws/src/drone_rviz_plugin/src/panels/std_srvs/Empty.h
 
 /home/tj/drone_ws/src/drone_rviz_plugin/src/panels/drone_control_panel.h
 QWidget
@@ -39,6 +49,8 @@ QGroupBox
 -
 QTimer
 -
+QMessageBox
+-
 rviz/panel.h
 -
 rviz/config.h
@@ -55,9 +67,13 @@ mavros_msgs/State.h
 -
 mavros_msgs/PositionTarget.h
 -
+mavros_msgs/EstimatorStatus.h
+-
 sensor_msgs/BatteryState.h
 -
 geometry_msgs/PoseStamped.h
+-
+std_srvs/Empty.h
 -
 cmath
 -
@@ -140,6 +156,24 @@ ros/serialization.h
 ros/builtin_message_traits.h
 -
 ros/message_operations.h
+-
+
+/home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/EstimatorStatus.h
+string
+-
+vector
+-
+memory
+-
+ros/types.h
+-
+ros/serialization.h
+-
+ros/builtin_message_traits.h
+-
+ros/message_operations.h
+-
+std_msgs/Header.h
 -
 
 /home/tj/mavros_mavlink/devel/.private/mavros_msgs/include/mavros_msgs/PositionTarget.h
