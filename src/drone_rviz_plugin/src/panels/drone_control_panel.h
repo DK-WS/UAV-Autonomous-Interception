@@ -12,6 +12,13 @@
 #include <QGroupBox>
 #include <QTimer>
 #include <QMessageBox>
+#include <QTabWidget>
+#include <QComboBox>
+#include <QSpinBox>
+#include <QDoubleSpinBox>
+#include <QTextEdit>
+#include <QScrollBar>
+#include <QDateTime>
 
 #include <rviz/panel.h>
 #include <rviz/config.h>
@@ -64,6 +71,18 @@ private Q_SLOTS:  // 确保槽函数在 private Q_SLOTS 部分声明
     // 新增：EKF重置和等待
     void on_reset_ekf_button_clicked();
 
+    // 新增：逃逸功能
+    void on_auto_takeoff_button_clicked();
+    void on_escape_button_clicked();
+    void on_stop_escape_button_clicked();
+    void on_escape_type_changed();
+
+    // 延迟通知处理
+    void handle_pending_notifications();
+
+    // 日志终端处理
+    void clear_log();
+
 private:
     void setup_ui();
     void setup_ros();
@@ -111,20 +130,39 @@ private:
 
     QLineEdit* takeoff_altitude_;
 
-    // 飞行规格
+    // 翻页功能
+    QTabWidget* tab_widget_;
+
+    // 终端日志窗口
+    QTextEdit* log_terminal_;
+    QPushButton* clear_log_button_;
+
+    // 第一页：飞行规格 + 飞往固定点
     QLineEdit* spec_cruise_xy_speed_;   // m/s
     QLineEdit* spec_cruise_z_speed_;    // m/s
     QLineEdit* spec_yaw_rate_;          // deg/s（信息展示）
     QLineEdit* spec_pos_tolerance_;     // m
     QLineEdit* spec_timeout_s_;         // s
 
-    // 目标
     QLineEdit* goal_x_;
     QLineEdit* goal_y_;
     QLineEdit* goal_z_;
     QLineEdit* goal_yaw_deg_;
     QPushButton* goto_button_;
     QPushButton* stop_goto_button_;
+
+    // 第二页：逃逸功能
+    QDoubleSpinBox* auto_takeoff_height_;   // 自动起飞高度
+    QPushButton* auto_takeoff_button_;      // 自动起飞按钮
+    QPushButton* escape_button_;            // 一键逃逸按钮
+    QPushButton* stop_escape_button_;       // 停止逃逸按钮
+    
+    QComboBox* escape_type_combo_;          // 逃逸轨迹类型选择
+    QDoubleSpinBox* escape_amplitude_;      // 轨迹振幅
+    QDoubleSpinBox* escape_frequency_;      // 轨迹频率
+    QDoubleSpinBox* escape_speed_;          // 逃逸速度
+    QDoubleSpinBox* escape_climb_rate_;     // 爬升速率
+    QSpinBox* escape_duration_;             // 逃逸持续时间(秒)
 
     // 定时器
     QTimer* update_timer_;    // 状态刷新（10Hz）
@@ -142,6 +180,25 @@ private:
     ros::Time goto_start_time_;
     geometry_msgs::PoseStamped target_pose_; // 仅保存目标（ENU）
 
+    // 逃逸功能状态
+    enum EscapeType {
+        SNAKE_PATTERN,   // 蛇形轨迹
+        SPIRAL_PATTERN   // 螺旋轨迹
+    };
+    
+    bool auto_takeoff_active_ = false;    // 自动起飞状态
+    bool escape_active_ = false;          // 逃逸状态
+    ros::Time escape_start_time_;         // 逃逸开始时间
+    geometry_msgs::PoseStamped escape_start_pose_;  // 逃逸起始位置
+    EscapeType current_escape_type_;      // 当前逃逸类型
+    double escape_progress_;              // 逃逸进度参数(0-1)
+
+    // 状态通知（避免阻塞弹窗）
+    bool pending_goto_complete_ = false;
+    bool pending_takeoff_complete_ = false;
+    bool pending_escape_complete_ = false;
+    QTimer* notification_timer_;          // 延迟通知定时器
+
     // 起飞辅助（速度上升）
     double min_takeoff_alt_ = 1.0;  // 若当前高度低于此值，优先用 vz>0 拉升
     double ascend_vz_cap_   = 1.5;  // 安全上限（m/s）
@@ -155,11 +212,23 @@ private:
     bool ensure_offboard_and_armed();
     bool check_preflight_conditions();     // 新增：预检查
     bool check_ekf_ready();                // 新增：EKF就绪检查
+    bool check_ekf_ready_silent();         // 新增：静默EKF检查
     void reset_ekf_origin();               // 新增：重置EKF原点
     double get_current_yaw_rad() const;    // 新增：获取当前偏航角
     inline double deg2rad(double d) const { return d * M_PI / 180.0; }
     double get_target_yaw_rad() const;
-    bool check_ekf_ready_silent();
+
+    // 日志系统
+    void log_message(const QString& level, const QString& message);
+    void log_info(const QString& message);
+    void log_warning(const QString& message);
+    void log_error(const QString& message);
+    void log_success(const QString& message);
+
+    // 逃逸轨迹计算
+    void calculate_snake_trajectory(double progress, double& x, double& y, double& z, double& yaw);
+    void calculate_spiral_trajectory(double progress, double& x, double& y, double& z, double& yaw);
+    void update_escape_trajectory();       // 更新逃逸轨迹
 
     // 发送 PositionTarget（两种形态）
     void send_position_target(double x, double y, double z, double yaw_rad);

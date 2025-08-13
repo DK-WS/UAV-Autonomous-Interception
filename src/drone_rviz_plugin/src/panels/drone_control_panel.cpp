@@ -21,6 +21,11 @@ DroneControlPanel::DroneControlPanel(QWidget* parent)
     setpoint_timer_ = new QTimer(this);
     connect(setpoint_timer_, SIGNAL(timeout()), this, SLOT(publish_setpoint_tick()));
     setpoint_timer_->start(50);
+
+    // 延迟通知定时器 1 Hz
+    notification_timer_ = new QTimer(this);
+    connect(notification_timer_, SIGNAL(timeout()), this, SLOT(handle_pending_notifications()));
+    notification_timer_->start(100);  // 100ms检查一次
 }
 
 DroneControlPanel::~DroneControlPanel() = default;
@@ -78,14 +83,14 @@ void DroneControlPanel::setup_ui()
     arm_layout->addWidget(arm_button_);
     arm_layout->addWidget(disarm_button_);
 
-    QHBoxLayout* takeoff_layout = new QHBoxLayout;
+    QHBoxLayout* basic_takeoff_layout = new QHBoxLayout;
     QLabel* altitude_label = new QLabel("起飞高度(m):");
     takeoff_altitude_ = new QLineEdit("2.0");
     takeoff_altitude_->setMaximumWidth(60);
     takeoff_button_ = new QPushButton("起飞");
-    takeoff_layout->addWidget(altitude_label);
-    takeoff_layout->addWidget(takeoff_altitude_);
-    takeoff_layout->addWidget(takeoff_button_);
+    basic_takeoff_layout->addWidget(altitude_label);
+    basic_takeoff_layout->addWidget(takeoff_altitude_);
+    basic_takeoff_layout->addWidget(takeoff_button_);
 
     land_button_ = new QPushButton("降落");
     offboard_button_ = new QPushButton("OFFBOARD模式");
@@ -93,12 +98,19 @@ void DroneControlPanel::setup_ui()
 
     control_layout->addLayout(sim_layout);
     control_layout->addLayout(arm_layout);
-    control_layout->addLayout(takeoff_layout);
+    control_layout->addLayout(basic_takeoff_layout);
     control_layout->addWidget(land_button_);
     control_layout->addWidget(offboard_button_);
     control_layout->addWidget(mission_button_);
     control_group->setLayout(control_layout);
 
+    // ===== 翻页控制组 =====
+    tab_widget_ = new QTabWidget();
+    
+    // 第一页：规格控制 + 飞往固定点
+    QWidget* navigation_page = new QWidget();
+    QVBoxLayout* nav_layout = new QVBoxLayout();
+    
     // ===== 飞行规格/限制 =====
     QGroupBox* spec_group = new QGroupBox("飞行规格 / 限制");
     QGridLayout* spec_layout = new QGridLayout;
@@ -141,12 +153,144 @@ void DroneControlPanel::setup_ui()
     goto_layout->addWidget(goto_button_, 2, 0, 1, 2);
     goto_layout->addWidget(stop_goto_button_, 2, 2, 1, 2);
     goto_group->setLayout(goto_layout);
+    
+    nav_layout->addWidget(spec_group);
+    nav_layout->addWidget(goto_group);
+    nav_layout->addStretch();
+    navigation_page->setLayout(nav_layout);
+
+    // 第二页：自动起飞 + 逃逸功能
+    QWidget* escape_page = new QWidget();
+    QVBoxLayout* escape_layout = new QVBoxLayout();
+    
+    // ===== 自动起飞控制 =====
+    QGroupBox* takeoff_group = new QGroupBox("自动起飞控制");
+    QGridLayout* auto_takeoff_layout = new QGridLayout();
+    
+    auto_takeoff_height_ = new QDoubleSpinBox();
+    auto_takeoff_height_->setRange(1.0, 20.0);
+    auto_takeoff_height_->setValue(3.0);
+    auto_takeoff_height_->setSuffix(" m");
+    auto_takeoff_height_->setDecimals(1);
+    
+    auto_takeoff_button_ = new QPushButton("自动起飞到指定高度");
+    auto_takeoff_button_->setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; padding: 8px; }");
+    
+    auto_takeoff_layout->addWidget(new QLabel("目标高度:"), 0, 0);
+    auto_takeoff_layout->addWidget(auto_takeoff_height_, 0, 1);
+    auto_takeoff_layout->addWidget(auto_takeoff_button_, 1, 0, 1, 2);
+    takeoff_group->setLayout(auto_takeoff_layout);
+    
+    // ===== 逃逸轨迹控制 =====
+    QGroupBox* escape_group = new QGroupBox("一键逃逸轨迹");
+    QGridLayout* escape_grid = new QGridLayout();
+    
+    // 轨迹类型选择
+    escape_type_combo_ = new QComboBox();
+    escape_type_combo_->addItem("蛇形轨迹", static_cast<int>(SNAKE_PATTERN));
+    escape_type_combo_->addItem("螺旋轨迹", static_cast<int>(SPIRAL_PATTERN));
+    
+    // 轨迹参数
+    escape_amplitude_ = new QDoubleSpinBox();
+    escape_amplitude_->setRange(0.5, 10.0);
+    escape_amplitude_->setValue(2.0);
+    escape_amplitude_->setSuffix(" m");
+    escape_amplitude_->setDecimals(1);
+    
+    escape_frequency_ = new QDoubleSpinBox();
+    escape_frequency_->setRange(0.1, 2.0);
+    escape_frequency_->setValue(0.5);
+    escape_frequency_->setSuffix(" Hz");
+    escape_frequency_->setDecimals(2);
+    
+    escape_speed_ = new QDoubleSpinBox();
+    escape_speed_->setRange(1.0, 8.0);
+    escape_speed_->setValue(3.0);
+    escape_speed_->setSuffix(" m/s");
+    escape_speed_->setDecimals(1);
+    
+    escape_climb_rate_ = new QDoubleSpinBox();
+    escape_climb_rate_->setRange(0.0, 3.0);
+    escape_climb_rate_->setValue(1.0);
+    escape_climb_rate_->setSuffix(" m/s");
+    escape_climb_rate_->setDecimals(1);
+    
+    escape_duration_ = new QSpinBox();
+    escape_duration_->setRange(5, 120);
+    escape_duration_->setValue(30);
+    escape_duration_->setSuffix(" 秒");
+    
+    // 控制按钮
+    escape_button_ = new QPushButton("🚁 一键逃逸");
+    stop_escape_button_ = new QPushButton("⏹ 停止逃逸");
+    escape_button_->setStyleSheet("QPushButton { background-color: #FF6B6B; color: white; font-weight: bold; padding: 10px; font-size: 14px; }");
+    stop_escape_button_->setStyleSheet("QPushButton { background-color: #FFA500; color: white; font-weight: bold; padding: 10px; }");
+    
+    // 布局
+    escape_grid->addWidget(new QLabel("轨迹类型:"), 0, 0);
+    escape_grid->addWidget(escape_type_combo_, 0, 1);
+    escape_grid->addWidget(new QLabel("轨迹振幅:"), 1, 0);
+    escape_grid->addWidget(escape_amplitude_, 1, 1);
+    escape_grid->addWidget(new QLabel("轨迹频率:"), 2, 0);
+    escape_grid->addWidget(escape_frequency_, 2, 1);
+    escape_grid->addWidget(new QLabel("飞行速度:"), 3, 0);
+    escape_grid->addWidget(escape_speed_, 3, 1);
+    escape_grid->addWidget(new QLabel("爬升速率:"), 4, 0);
+    escape_grid->addWidget(escape_climb_rate_, 4, 1);
+    escape_grid->addWidget(new QLabel("持续时间:"), 5, 0);
+    escape_grid->addWidget(escape_duration_, 5, 1);
+    
+    QHBoxLayout* escape_buttons = new QHBoxLayout();
+    escape_buttons->addWidget(escape_button_);
+    escape_buttons->addWidget(stop_escape_button_);
+    
+    escape_grid->addLayout(escape_buttons, 6, 0, 1, 2);
+    escape_group->setLayout(escape_grid);
+    
+    escape_layout->addWidget(takeoff_group);
+    escape_layout->addWidget(escape_group);
+    escape_layout->addStretch();
+    escape_page->setLayout(escape_layout);
+    
+    // 添加页面到标签控件
+    tab_widget_->addTab(navigation_page, "🎯 导航控制");
+    tab_widget_->addTab(escape_page, "🚁 逃逸功能");
+
+    // ===== 日志终端窗口 =====
+    QGroupBox* log_group = new QGroupBox("系统日志");
+    QVBoxLayout* log_layout = new QVBoxLayout();
+    
+    log_terminal_ = new QTextEdit();
+    log_terminal_->setMaximumHeight(150);
+    log_terminal_->setReadOnly(true);
+    log_terminal_->setStyleSheet(
+        "QTextEdit { "
+        "background-color: #1e1e1e; "
+        "color: #ffffff; "
+        "font-family: 'Courier New', monospace; "
+        "font-size: 10px; "
+        "border: 1px solid #444444; "
+        "}"
+    );
+    
+    clear_log_button_ = new QPushButton("清空日志");
+    clear_log_button_->setMaximumWidth(80);
+    clear_log_button_->setStyleSheet("QPushButton { background-color: #666666; color: white; }");
+    
+    QHBoxLayout* log_controls = new QHBoxLayout();
+    log_controls->addWidget(new QLabel("日志输出:"));
+    log_controls->addStretch();
+    log_controls->addWidget(clear_log_button_);
+    
+    log_layout->addLayout(log_controls);
+    log_layout->addWidget(log_terminal_);
+    log_group->setLayout(log_layout);
 
     // ===== 统一加入主布局并设置 =====
     main_layout->addWidget(status_group);
     main_layout->addWidget(control_group);
-    main_layout->addWidget(spec_group);
-    main_layout->addWidget(goto_group);
+    main_layout->addWidget(tab_widget_);  // 添加翻页控件
+    main_layout->addWidget(log_group);    // 添加日志终端
     main_layout->addStretch();
     setLayout(main_layout);
 
@@ -161,6 +305,18 @@ void DroneControlPanel::setup_ui()
     connect(stop_goto_button_, SIGNAL(clicked()), this, SLOT(on_stop_goto_button_clicked()));
     connect(reset_world_button_, SIGNAL(clicked()), this, SLOT(on_reset_world_button_clicked()));
     connect(reset_ekf_button_, SIGNAL(clicked()), this, SLOT(on_reset_ekf_button_clicked()));
+    
+    // 新增：逃逸功能信号槽
+    connect(auto_takeoff_button_, SIGNAL(clicked()), this, SLOT(on_auto_takeoff_button_clicked()));
+    connect(escape_button_, SIGNAL(clicked()), this, SLOT(on_escape_button_clicked()));
+    connect(stop_escape_button_, SIGNAL(clicked()), this, SLOT(on_stop_escape_button_clicked()));
+    connect(escape_type_combo_, SIGNAL(currentIndexChanged(int)), this, SLOT(on_escape_type_changed()));
+    
+    // 日志终端信号槽
+    connect(clear_log_button_, SIGNAL(clicked()), this, SLOT(clear_log()));
+    
+    // 初始化日志
+    log_info("无人机控制面板已启动");
 }
 
 void DroneControlPanel::setup_ros()
@@ -206,7 +362,7 @@ bool DroneControlPanel::check_preflight_conditions()
 {
     // 检查连接状态
     if (!current_state_.connected) {
-        QMessageBox::warning(this, "预检查失败", "FCU未连接，请检查MAVROS连接状态");
+        log_error("预检查失败：FCU未连接，请检查MAVROS连接状态");
         return false;
     }
     
@@ -215,7 +371,7 @@ bool DroneControlPanel::check_preflight_conditions()
         // 优先检查EKF实际状态，如果已经收敛就取消等待
         if (check_ekf_ready_silent()) {
             waiting_for_ekf_ = false;
-            QMessageBox::information(this, "EKF已收敛", "EKF状态正常，可以继续操作");
+            log_success("EKF状态正常，已取消等待");
         } else {
             double elapsed = (ros::Time::now() - reset_time_).toSec();
             if (elapsed < EKF_WAIT_TIME) {
@@ -239,8 +395,9 @@ bool DroneControlPanel::check_preflight_conditions()
                 
                 if (msgBox.exec() == QMessageBox::Yes) {
                     waiting_for_ekf_ = false;
-                    QMessageBox::information(this, "跳过等待", "已跳过EKF等待，请谨慎操作");
+                    log_warning("用户跳过EKF等待，请谨慎操作");
                 } else {
+                    log_warning(QString("等待EKF收敛，剩余时间: %1秒").arg(EKF_WAIT_TIME - elapsed, 0, 'f', 1));
                     return false;
                 }
             } else {
@@ -251,22 +408,20 @@ bool DroneControlPanel::check_preflight_conditions()
     
     // 检查电池状态
     if (battery_state_.percentage > 0 && battery_state_.percentage < 0.15) {
-        QMessageBox::warning(this, "预检查失败", "电池电量过低(<15%)，请更换电池");
+        log_error("预检查失败：电池电量过低(<15%)，请更换电池");
         return false;
     }
     
     // 检查位置估计是否有效
     ros::Time now = ros::Time::now();
     if ((now - current_pose_.header.stamp).toSec() > 2.0) {
-        QMessageBox::warning(this, "预检查失败", 
-            "位置估计数据过旧或无效\n请检查：\n1. 传感器连接\n2. EKF状态\n3. 重置EKF原点");
+        log_error("预检查失败：位置估计数据过旧或无效，请检查传感器连接和EKF状态");
         return false;
     }
     
     // 检查高度是否合理（避免异常值）
     if (std::abs(current_pose_.pose.position.z) > 100.0) {
-        QMessageBox::warning(this, "预检查失败", 
-            "高度估计异常，请重新校准或重置EKF原点");
+        log_error("预检查失败：高度估计异常，请重新校准或重置EKF原点");
         return false;
     }
     
@@ -282,17 +437,17 @@ bool DroneControlPanel::check_ekf_ready()
 {
     // 检查关键的EKF标志位
     if (!ekf_status_.attitude_status_flag) {
-        QMessageBox::warning(this, "EKF未就绪", "姿态估计未收敛，请等待或重新校准IMU");
+        log_error("EKF未就绪：姿态估计未收敛，请等待或重新校准IMU");
         return false;
     }
     
     if (!ekf_status_.velocity_horiz_status_flag) {
-        QMessageBox::warning(this, "EKF未就绪", "水平速度估计未收敛，请等待或检查位置传感器");
+        log_error("EKF未就绪：水平速度估计未收敛，请等待或检查位置传感器");
         return false;
     }
     
     if (!ekf_status_.pos_horiz_rel_status_flag) {
-        QMessageBox::warning(this, "EKF未就绪", "水平位置估计未收敛，请等待或重置EKF原点");
+        log_error("EKF未就绪：水平位置估计未收敛，请等待或重置EKF原点");
         return false;
     }
     
@@ -408,6 +563,16 @@ void DroneControlPanel::update_status()
             waiting_for_ekf_ = false;
             setWindowTitle("无人机控制面板 - EKF已就绪");
         }
+    } else if (escape_active_) {
+        QString pattern = (current_escape_type_ == SNAKE_PATTERN) ? "蛇形" : "螺旋";
+        double elapsed = (ros::Time::now() - escape_start_time_).toSec();
+        double remaining = escape_duration_->value() - elapsed;
+        setWindowTitle(QString("无人机控制面板 - 🚁 %1逃逸中 (%2s)")
+                      .arg(pattern).arg(remaining, 0, 'f', 1));
+    } else if (auto_takeoff_active_) {
+        setWindowTitle("无人机控制面板 - 🛫 自动起飞中");
+    } else if (goto_active_) {
+        setWindowTitle("无人机控制面板 - 🎯 导航中");
     } else {
         setWindowTitle("无人机控制面板");
     }
@@ -422,7 +587,7 @@ void DroneControlPanel::on_arm_button_clicked()
         return;
     }
     
-    // 最终确认
+    // 最终确认（保留这个确认弹窗，因为解锁是危险操作）
     QMessageBox::StandardButton reply = QMessageBox::question(
         this, "确认解锁", 
         "即将解锁无人机，请确保：\n"
@@ -435,21 +600,16 @@ void DroneControlPanel::on_arm_button_clicked()
     );
     
     if (reply != QMessageBox::Yes) {
+        log_info("用户取消解锁操作");
         return;
     }
     
     mavros_msgs::CommandBool arm_cmd;
     arm_cmd.request.value = true;
     if (arming_client_.call(arm_cmd) && arm_cmd.response.success) {
-        QMessageBox::information(this, "成功", "无人机解锁成功");
+        log_success("无人机解锁成功");
     } else {
-        QMessageBox::warning(this, "失败", 
-            "无人机解锁失败\n\n可能原因：\n"
-            "1. EKF状态未收敛\n"
-            "2. 传感器校准异常\n"
-            "3. 安全检查未通过\n"
-            "4. 电池电量过低\n\n"
-            "建议：重置EKF原点或重新校准传感器");
+        log_error("无人机解锁失败 - 可能原因：EKF状态未收敛、传感器校准异常、安全检查未通过或电池电量过低");
     }
 }
 
@@ -458,9 +618,9 @@ void DroneControlPanel::on_disarm_button_clicked()
     mavros_msgs::CommandBool arm_cmd;
     arm_cmd.request.value = false;
     if (arming_client_.call(arm_cmd) && arm_cmd.response.success) {
-        QMessageBox::information(this, "成功", "无人机锁定成功");
+        log_success("无人机锁定成功");
     } else {
-        QMessageBox::warning(this, "失败", "无人机锁定失败（可能正在飞行中）");
+        log_error("无人机锁定失败（可能正在飞行中）");
     }
 }
 
@@ -473,9 +633,9 @@ void DroneControlPanel::on_takeoff_button_clicked()
     mavros_msgs::CommandTOL takeoff_cmd;
     takeoff_cmd.request.altitude = takeoff_altitude_->text().toFloat();
     if (takeoff_client_.call(takeoff_cmd) && takeoff_cmd.response.success) {
-        QMessageBox::information(this, "成功", "起飞命令发送成功");
+        log_success(QString("起飞命令发送成功，目标高度：%1m").arg(takeoff_cmd.request.altitude));
     } else {
-        QMessageBox::warning(this, "失败", "起飞命令发送失败，请检查解锁状态和EKF");
+        log_error("起飞命令发送失败，请检查解锁状态和EKF");
     }
 }
 
@@ -483,9 +643,9 @@ void DroneControlPanel::on_land_button_clicked()
 {
     mavros_msgs::CommandTOL land_cmd;
     if (land_client_.call(land_cmd) && land_cmd.response.success) {
-        QMessageBox::information(this, "成功", "降落命令发送成功");
+        log_success("降落命令发送成功");
     } else {
-        QMessageBox::warning(this, "失败", "降落命令发送失败");
+        log_error("降落命令发送失败");
     }
 }
 
@@ -498,9 +658,9 @@ void DroneControlPanel::on_offboard_button_clicked()
     mavros_msgs::SetMode mode_cmd;
     mode_cmd.request.custom_mode = "OFFBOARD";
     if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent) {
-        QMessageBox::information(this, "成功", "切换到OFFBOARD模式成功");
+        log_success("成功切换到OFFBOARD模式");
     } else {
-        QMessageBox::warning(this, "失败", "切换到OFFBOARD模式失败");
+        log_error("切换到OFFBOARD模式失败");
     }
 }
 
@@ -509,9 +669,9 @@ void DroneControlPanel::on_mission_button_clicked()
     mavros_msgs::SetMode mode_cmd;
     mode_cmd.request.custom_mode = "AUTO.MISSION";
     if (set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent) {
-        QMessageBox::information(this, "成功", "切换到任务模式成功");
+        log_success("成功切换到任务模式");
     } else {
-        QMessageBox::warning(this, "失败", "切换到任务模式失败");
+        log_error("切换到任务模式失败");
     }
 }
 
@@ -519,12 +679,7 @@ void DroneControlPanel::on_reset_world_button_clicked()
 {
     // 安全检查：确保无人机已经降落和锁定
     if (current_state_.armed) {
-        QMessageBox::warning(this, "操作被拒绝", 
-            "请先降落并锁定无人机再复位世界！\n\n"
-            "安全流程：\n"
-            "1. 降落无人机\n"
-            "2. 等待自动锁定\n"
-            "3. 复位仿真世界");
+        log_error("复位被拒绝：请先降落并锁定无人机再复位世界");
         return;
     }
     
@@ -540,6 +695,7 @@ void DroneControlPanel::on_reset_world_button_clicked()
     );
     
     if (reply != QMessageBox::Yes) {
+        log_info("用户取消复位操作");
         return;
     }
     
@@ -549,43 +705,48 @@ void DroneControlPanel::on_reset_world_button_clicked()
         waiting_for_ekf_ = true;
         reset_time_ = ros::Time::now();
         
-        QMessageBox::information(this, "复位成功", 
-            "Gazebo仿真世界已复位！\n\n"
-            "系统将监控EKF状态，收敛后自动解除限制\n"
-            "如果QGC显示ready to fly，解锁时可选择跳过等待");
+        log_success("Gazebo仿真世界复位成功！系统将监控EKF状态，收敛后自动解除限制");
         
         // 停止所有自动控制
         goto_active_ = false;
         hold_active_ = false;
+        auto_takeoff_active_ = false;
+        escape_active_ = false;
+        
+        // 清除待发送通知
+        pending_goto_complete_ = false;
+        pending_takeoff_complete_ = false;
+        pending_escape_complete_ = false;
         
     } else {
-        QMessageBox::critical(this, "复位失败", 
-            "无法复位仿真世界！\n\n"
-            "请检查：\n"
-            "• Gazebo是否正在运行\n"
-            "• ROS服务连接状态");
+        log_error("复位仿真世界失败！请检查Gazebo是否正在运行和ROS服务连接状态");
     }
 }
 
 void DroneControlPanel::on_reset_ekf_button_clicked()
 {
     if (current_state_.armed) {
-        QMessageBox::warning(this, "操作被拒绝", 
-            "请先降落并锁定无人机再重置EKF原点！");
+        log_error("EKF重置被拒绝：请先降落并锁定无人机");
         return;
     }
     
-    QMessageBox::information(this, "重置EKF", 
-        "EKF原点重置功能\n\n"
-        "在PX4中，可通过以下方式重置：\n"
-        "1. 重新启动PX4 SITL\n"
-        "2. QGroundControl中重新校准传感器\n"
-        "3. 使用命令: param set EKF2_REQ_HDRIFT 0.5\n\n"
-        "本面板将标记等待状态以确保安全");
+    // 仅在日志中说明，不弹窗
+    log_info("EKF原点重置：在PX4中可通过重启SITL或QGroundControl校准传感器实现");
         
     // 设置等待状态，即使没有实际重置EKF
     waiting_for_ekf_ = true;
     reset_time_ = ros::Time::now();
+    
+    // 停止所有自动控制
+    goto_active_ = false;
+    hold_active_ = false;
+    auto_takeoff_active_ = false;
+    escape_active_ = false;
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
 }
 
 // ===== 辅助方法 =====
@@ -670,7 +831,7 @@ bool DroneControlPanel::ensure_offboard_and_armed()
     mavros_msgs::SetMode mode_cmd; 
     mode_cmd.request.custom_mode = "OFFBOARD";
     if (!(set_mode_client_.call(mode_cmd) && mode_cmd.response.mode_sent)) {
-        QMessageBox::warning(this, "模式切换失败", "无法切换到OFFBOARD模式");
+        log_error("无法切换到OFFBOARD模式");
         return false;
     }
 
@@ -678,7 +839,7 @@ bool DroneControlPanel::ensure_offboard_and_armed()
         mavros_msgs::CommandBool arm_cmd; 
         arm_cmd.request.value = true;
         if (!(arming_client_.call(arm_cmd) && arm_cmd.response.success)) {
-            QMessageBox::warning(this, "解锁失败", "无法解锁，请检查EKF状态");
+            log_error("无法解锁，请检查EKF状态");
             return false;
         }
     }
@@ -707,7 +868,7 @@ void DroneControlPanel::on_goto_button_clicked()
     double gz = goal_z_->text().toDouble(&okz);
     double yaw_deg = goal_yaw_deg_->text().toDouble(&okyaw);
     if (!(okx && oky && okz && okyaw)) {
-        QMessageBox::warning(this, "输入错误", "请输入有效的目标坐标与偏航角度");
+        log_error("输入错误：请输入有效的目标坐标与偏航角度");
         return;
     }
 
@@ -726,24 +887,107 @@ void DroneControlPanel::on_goto_button_clicked()
     target_pose_.pose.orientation.w = cy;
 
     if (!ensure_offboard_and_armed()) {
-        QMessageBox::warning(this, "失败", "切换 OFFBOARD 或解锁失败");
+        log_error("切换OFFBOARD模式或解锁失败");
         return;
     }
 
     goto_active_ = true;
     hold_active_ = false;
+    auto_takeoff_active_ = false;
+    escape_active_ = false;
     goto_start_time_ = ros::Time::now();
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
 
-    QMessageBox::information(this, "开始", "已开始飞往目标点");
+    log_success(QString("开始飞往目标点：(%1, %2, %3), 偏航: %4°")
+               .arg(gx).arg(gy).arg(gz).arg(yaw_deg));
 }
 
 void DroneControlPanel::on_stop_goto_button_clicked()
 {
     goto_active_ = false;
     hold_active_ = false;
-    QMessageBox::information(this, "停止", "已停止自动导航");
+    auto_takeoff_active_ = false;
+    escape_active_ = false;
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
+    
+    log_info("已停止所有自动控制");
 }
 
+void DroneControlPanel::handle_pending_notifications()
+{
+    // 处理待发送的通知，使用日志系统而不是弹窗
+    if (pending_goto_complete_) {
+        pending_goto_complete_ = false;
+        log_success("已到达目标点，进入悬停保持模式");
+    }
+    
+    if (pending_takeoff_complete_) {
+        pending_takeoff_complete_ = false;
+        double target_height = auto_takeoff_height_->value();
+        log_success(QString("自动起飞完成！到达目标高度 %1m，可以开始逃逸操作").arg(target_height));
+    }
+    
+    if (pending_escape_complete_) {
+        pending_escape_complete_ = false;
+        log_success("逃逸轨迹执行完毕，进入悬停保持模式");
+    }
+}
+
+// ===== 日志系统实现 =====
+
+void DroneControlPanel::clear_log()
+{
+    log_terminal_->clear();
+    log_info("日志已清空");
+}
+
+void DroneControlPanel::log_message(const QString& level, const QString& message)
+{
+    QString timestamp = QDateTime::currentDateTime().toString("hh:mm:ss");
+    QString formatted_message = QString("[%1] %2: %3").arg(timestamp).arg(level).arg(message);
+    
+    // 设置颜色
+    QString color;
+    if (level == "INFO") color = "#00ff00";        // 绿色
+    else if (level == "WARN") color = "#ffff00";   // 黄色
+    else if (level == "ERROR") color = "#ff0000";  // 红色
+    else if (level == "SUCCESS") color = "#00ffff"; // 青色
+    else color = "#ffffff";                        // 白色
+    
+    log_terminal_->append(QString("<span style='color: %1;'>%2</span>").arg(color).arg(formatted_message));
+    
+    // 自动滚动到底部
+    QScrollBar* scrollbar = log_terminal_->verticalScrollBar();
+    scrollbar->setValue(scrollbar->maximum());
+}
+
+void DroneControlPanel::log_info(const QString& message)
+{
+    log_message("INFO", message);
+}
+
+void DroneControlPanel::log_warning(const QString& message)
+{
+    log_message("WARN", message);
+}
+
+void DroneControlPanel::log_error(const QString& message)
+{
+    log_message("ERROR", message);
+}
+
+void DroneControlPanel::log_success(const QString& message)
+{
+    log_message("SUCCESS", message);
+}
 void DroneControlPanel::publish_setpoint_tick()
 {
     // 若在"保持悬停"状态：持续发送位置保持，防止 OFFBOARD 失联降落
@@ -755,6 +999,30 @@ void DroneControlPanel::publish_setpoint_tick()
             target_pose_.pose.position.z,
             yaw
         );
+        return;
+    }
+
+    // 逃逸模式处理
+    if (escape_active_) {
+        update_escape_trajectory();
+        return;
+    }
+
+    // 自动起飞处理
+    if (auto_takeoff_active_) {
+        double target_height = auto_takeoff_height_->value();
+        double current_height = current_pose_.pose.position.z;
+        double current_yaw = get_current_yaw_rad();
+        
+        if (current_height >= target_height - 0.2) {
+            // 到达目标高度，停止自动起飞
+            auto_takeoff_active_ = false;
+            QMessageBox::information(this, "起飞完成", 
+                QString("已到达目标高度 %1m，可以开始逃逸操作").arg(target_height));
+        } else {
+            // 继续上升
+            send_velocity_target(0.0, 0.0, std::min(2.0, target_height - current_height), current_yaw);
+        }
         return;
     }
 
@@ -831,6 +1099,196 @@ void DroneControlPanel::publish_setpoint_tick()
     }
 
     send_velocity_target(vx, vy, vz, yaw);
+}
+
+// ===== 逃逸功能实现 =====
+
+void DroneControlPanel::on_auto_takeoff_button_clicked()
+{
+    if (!check_preflight_conditions()) {
+        return;
+    }
+    
+    double target_height = auto_takeoff_height_->value();
+    if (current_pose_.pose.position.z >= target_height - 0.5) {
+        log_info(QString("无需起飞：当前高度已接近目标高度 %1m").arg(target_height));
+        return;
+    }
+    
+    if (!ensure_offboard_and_armed()) {
+        log_error("切换到OFFBOARD模式或解锁失败");
+        return;
+    }
+    
+    auto_takeoff_active_ = true;
+    goto_active_ = false;
+    hold_active_ = false;
+    escape_active_ = false;
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
+    
+    log_success(QString("开始自动起飞到 %1m 高度").arg(target_height));
+}
+
+void DroneControlPanel::on_escape_button_clicked()
+{
+    if (!check_preflight_conditions()) {
+        return;
+    }
+    
+    // 检查高度是否足够
+    if (current_pose_.pose.position.z < 2.0) {
+        log_error("高度不足：当前高度过低，请先自动起飞到安全高度(建议3m以上)");
+        return;
+    }
+    
+    if (!ensure_offboard_and_armed()) {
+        log_error("切换到OFFBOARD模式或解锁失败");
+        return;
+    }
+    
+    // 记录逃逸起始状态
+    escape_start_pose_ = current_pose_;
+    escape_start_time_ = ros::Time::now();
+    escape_progress_ = 0.0;
+    current_escape_type_ = static_cast<EscapeType>(escape_type_combo_->currentData().toInt());
+    
+    // 激活逃逸模式
+    escape_active_ = true;
+    auto_takeoff_active_ = false;
+    goto_active_ = false;
+    hold_active_ = false;
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
+    
+    QString pattern_name = (current_escape_type_ == SNAKE_PATTERN) ? "蛇形" : "螺旋";
+    log_success(QString("开始执行%1逃逸轨迹，持续时间: %2秒")
+               .arg(pattern_name)
+               .arg(escape_duration_->value()));
+}
+
+void DroneControlPanel::on_stop_escape_button_clicked()
+{
+    escape_active_ = false;
+    auto_takeoff_active_ = false;
+    goto_active_ = false;
+    hold_active_ = true;  // 切换到悬停保持
+    
+    // 设置目标位置为当前位置
+    target_pose_.pose.position = current_pose_.pose.position;
+    target_pose_.pose.orientation = current_pose_.pose.orientation;
+    
+    // 清除待发送通知
+    pending_goto_complete_ = false;
+    pending_takeoff_complete_ = false;
+    pending_escape_complete_ = false;
+    
+    log_info("已停止逃逸轨迹，进入悬停保持模式");
+}
+
+void DroneControlPanel::on_escape_type_changed()
+{
+    // 根据轨迹类型调整默认参数
+    EscapeType type = static_cast<EscapeType>(escape_type_combo_->currentData().toInt());
+    
+    if (type == SNAKE_PATTERN) {
+        escape_amplitude_->setValue(2.0);
+        escape_frequency_->setValue(0.3);
+        escape_speed_->setValue(3.0);
+    } else if (type == SPIRAL_PATTERN) {
+        escape_amplitude_->setValue(3.0);
+        escape_frequency_->setValue(0.2);
+        escape_speed_->setValue(2.5);
+    }
+}
+
+void DroneControlPanel::update_escape_trajectory()
+{
+    if (!escape_active_) return;
+    
+    double elapsed = (ros::Time::now() - escape_start_time_).toSec();
+    double duration = escape_duration_->value();
+    
+    // 检查超时，切换到悬停保持并标记通知
+    if (elapsed >= duration) {
+        escape_active_ = false;
+        hold_active_ = true;
+        // 设置目标位置为当前位置
+        target_pose_.pose.position = current_pose_.pose.position;
+        target_pose_.pose.orientation = current_pose_.pose.orientation;
+        pending_escape_complete_ = true;
+        return;
+    }
+    
+    // 更新进度 (0-1)
+    escape_progress_ = elapsed / duration;
+    
+    double target_x, target_y, target_z, target_yaw;
+    
+    if (current_escape_type_ == SNAKE_PATTERN) {
+        calculate_snake_trajectory(escape_progress_, target_x, target_y, target_z, target_yaw);
+    } else {
+        calculate_spiral_trajectory(escape_progress_, target_x, target_y, target_z, target_yaw);
+    }
+    
+    send_position_target(target_x, target_y, target_z, target_yaw);
+}
+
+void DroneControlPanel::calculate_snake_trajectory(double progress, double& x, double& y, double& z, double& yaw)
+{
+    double amplitude = escape_amplitude_->value();
+    double frequency = escape_frequency_->value();
+    double speed = escape_speed_->value();
+    double climb_rate = escape_climb_rate_->value();
+    
+    // 起始位置
+    double start_x = escape_start_pose_.pose.position.x;
+    double start_y = escape_start_pose_.pose.position.y;
+    double start_z = escape_start_pose_.pose.position.z;
+    
+    // 蛇形轨迹：在X方向前进，Y方向做正弦运动
+    double distance = progress * speed * escape_duration_->value();
+    
+    x = start_x + distance;
+    y = start_y + amplitude * std::sin(2.0 * M_PI * frequency * progress * escape_duration_->value());
+    z = start_z + climb_rate * progress * escape_duration_->value();
+    
+    // 偏航角保持不变，使用起始偏航角
+    const auto& q = escape_start_pose_.pose.orientation;
+    yaw = std::atan2(2.0 * (q.w * q.z + q.x * q.y), 
+                     1.0 - 2.0 * (q.y * q.y + q.z * q.z));
+}
+
+void DroneControlPanel::calculate_spiral_trajectory(double progress, double& x, double& y, double& z, double& yaw)
+{
+    double amplitude = escape_amplitude_->value();
+    double frequency = escape_frequency_->value();
+    double speed = escape_speed_->value();
+    double climb_rate = escape_climb_rate_->value();
+    
+    // 起始位置
+    double start_x = escape_start_pose_.pose.position.x;
+    double start_y = escape_start_pose_.pose.position.y;
+    double start_z = escape_start_pose_.pose.position.z;
+    
+    // 螺旋轨迹：半径逐渐增大的螺旋上升
+    double angle = 2.0 * M_PI * frequency * progress * escape_duration_->value();
+    double radius = amplitude * progress;  // 半径随时间增大
+    
+    x = start_x + radius * std::cos(angle);
+    y = start_y + radius * std::sin(angle);
+    z = start_z + climb_rate * progress * escape_duration_->value();
+    
+    // 偏航角保持不变，使用起始偏航角
+    const auto& q = escape_start_pose_.pose.orientation;
+    yaw = std::atan2(2.0 * (q.w * q.z + q.x * q.y), 
+                     1.0 - 2.0 * (q.y * q.y + q.z * q.z));
 }
 
 // ===== RViz 面板存取 =====
