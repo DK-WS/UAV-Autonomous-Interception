@@ -2,7 +2,7 @@
 #include <pluginlib/class_list_macros.h>
 #include <QMessageBox>
 #include <algorithm>
-
+#include "std_srvs/Empty.h"  // 添加这个头文件
 namespace drone_rviz_plugin
 {
 
@@ -24,6 +24,19 @@ DroneControlPanel::DroneControlPanel(QWidget* parent)
 }
 
 DroneControlPanel::~DroneControlPanel() = default;
+
+void DroneControlPanel::on_reset_world_button_clicked()
+{
+    std_srvs::Empty srv;
+    if (reset_world_client_.call(srv))
+    {
+        QMessageBox::information(this, "成功", "仿真世界已复位");
+    }
+    else
+    {
+        QMessageBox::warning(this, "失败", "仿真复位失败");
+    }
+}
 
 void DroneControlPanel::setup_ui()
 {
@@ -76,6 +89,9 @@ void DroneControlPanel::setup_ui()
     land_button_ = new QPushButton("降落");
     offboard_button_ = new QPushButton("OFFBOARD模式");
     mission_button_ = new QPushButton("任务模式");
+
+    reset_world_button_ = new QPushButton("复位仿真");
+    control_layout->addWidget(reset_world_button_);
 
     control_layout->addLayout(arm_layout);
     control_layout->addLayout(takeoff_layout);
@@ -144,6 +160,8 @@ void DroneControlPanel::setup_ui()
     connect(mission_button_, SIGNAL(clicked()), this, SLOT(on_mission_button_clicked()));
     connect(goto_button_, SIGNAL(clicked()), this, SLOT(on_goto_button_clicked()));
     connect(stop_goto_button_, SIGNAL(clicked()), this, SLOT(on_stop_goto_button_clicked()));
+    connect(reset_world_button_, SIGNAL(clicked()), this, SLOT(on_reset_world_button_clicked()));
+    
 }
 
 void DroneControlPanel::setup_ros()
@@ -153,6 +171,8 @@ void DroneControlPanel::setup_ros()
     takeoff_client_ = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/takeoff");
     land_client_    = nh_.serviceClient<mavros_msgs::CommandTOL>("mavros/cmd/land");
     set_mode_client_= nh_.serviceClient<mavros_msgs::SetMode>("mavros/set_mode");
+    reset_world_client_ = nh_.serviceClient<std_srvs::Empty>("/gazebo/reset_world");
+
 
     // 订阅者
     state_sub_   = nh_.subscribe("mavros/state", 10, &DroneControlPanel::state_callback, this);

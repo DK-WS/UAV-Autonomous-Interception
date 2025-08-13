@@ -2,4 +2,4 @@
 source_root_dir = '/home/tj/drone_ws/src'
 whitelisted_packages = ''.split(';') if '' != '' else []
 blacklisted_packages = ''.split(';') if '' != '' else []
-underlay_workspaces = '/home/tj/drone_ws/devel;/home/tj/mavros_mavlink/devel;/home/tj/mavros_ws/devel;/opt/ros/noetic'.split(';') if '/home/tj/drone_ws/devel;/home/tj/mavros_mavlink/devel;/home/tj/mavros_ws/devel;/opt/ros/noetic' != '' else []
+underlay_workspaces = '/home/tj/mavros_mavlink/devel;/home/tj/mavros_ws/devel;/opt/ros/noetic'.split(';') if '/home/tj/mavros_mavlink/devel;/home/tj/mavros_ws/devel;/opt/ros/noetic' != '' else []

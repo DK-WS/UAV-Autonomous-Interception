@@ -305,6 +305,9 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
  /opt/ros/noetic/include/rviz/rviz_export.h
  /opt/ros/noetic/include/sensor_msgs/BatteryState.h
  /opt/ros/noetic/include/std_msgs/Header.h
+ /opt/ros/noetic/include/std_srvs/Empty.h
+ /opt/ros/noetic/include/std_srvs/EmptyRequest.h
+ /opt/ros/noetic/include/std_srvs/EmptyResponse.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap

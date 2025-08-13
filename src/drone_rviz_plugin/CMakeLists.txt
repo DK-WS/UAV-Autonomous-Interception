@@ -9,7 +9,10 @@ find_package(catkin REQUIRED COMPONENTS
   geometry_msgs
   mavros_msgs
   sensor_msgs
+  pluginlib  # 确保包含 pluginlib
 )
+
+include_directories(${catkin_INCLUDE_DIRS})
 
 find_package(Qt5 REQUIRED COMPONENTS Core Widgets)
 set(QT_LIBRARIES Qt5::Core Qt5::Widgets)
@@ -42,6 +45,8 @@ set(HEADERS
 # 构建库
 add_library(${PROJECT_NAME} ${SOURCES} ${HEADERS})
 target_link_libraries(${PROJECT_NAME} ${QT_LIBRARIES} ${catkin_LIBRARIES})
+
+
 
 # 安装
 install(TARGETS ${PROJECT_NAME}

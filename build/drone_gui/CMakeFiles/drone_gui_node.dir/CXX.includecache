@@ -74,16 +74,6 @@ memory
 
 /home/tj/drone_ws/build/drone_gui/drone_gui_node_autogen/mocs_compilation.cpp
 
-/home/tj/drone_ws/src/drone_gui/src/main.cpp
-mainwindow.h
-/home/tj/drone_ws/src/drone_gui/src/mainwindow.h
-QApplication
--
-ros/ros.h
--
-QMessageBox
--
-
 /home/tj/drone_ws/src/drone_gui/src/mainwindow.cpp
 mainwindow.h
 /home/tj/drone_ws/src/drone_gui/src/mainwindow.h

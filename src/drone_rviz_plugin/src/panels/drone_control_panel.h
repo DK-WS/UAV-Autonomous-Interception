@@ -31,7 +31,7 @@ namespace drone_rviz_plugin
 
 class DroneControlPanel : public rviz::Panel
 {
-Q_OBJECT
+    Q_OBJECT  // 确保 Q_OBJECT 宏位于类定义的顶部
 
 public:
     explicit DroneControlPanel(QWidget* parent = 0);
@@ -40,7 +40,7 @@ public:
     void load(const rviz::Config& config) override;
     void save(rviz::Config config) const override;
 
-private Q_SLOTS:
+private Q_SLOTS:  // 确保槽函数在 private Q_SLOTS 部分声明
     // 基础控制
     void on_arm_button_clicked();
     void on_disarm_button_clicked();
@@ -55,11 +55,16 @@ private Q_SLOTS:
     void on_stop_goto_button_clicked();
     void publish_setpoint_tick();
 
+    // 仿真复位按钮点击处理
+    void on_reset_world_button_clicked();  // 声明槽函数
+
 private:
+    QPushButton* reset_world_button_;  // 添加这个成员变量
     void setup_ui();
     void setup_ros();
 
     // ROS
+    ros::ServiceClient reset_world_client_;
     ros::NodeHandle nh_;
     ros::ServiceClient arming_client_;
     ros::ServiceClient takeoff_client_;
