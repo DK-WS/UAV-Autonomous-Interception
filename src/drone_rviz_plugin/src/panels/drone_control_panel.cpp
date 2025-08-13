@@ -70,10 +70,16 @@ void DroneControlPanel::setup_ui()
     QHBoxLayout* sim_layout = new QHBoxLayout;
     reset_world_button_ = new QPushButton("复位仿真世界");
     reset_ekf_button_ = new QPushButton("重置EKF原点");
+    clear_trajectory_button_ = new QPushButton("清空轨迹");  // 新增轨迹清空按钮    
+
     reset_world_button_->setStyleSheet("QPushButton { background-color: #ff6b6b; color: white; font-weight: bold; }");
     reset_ekf_button_->setStyleSheet("QPushButton { background-color: #4ecdc4; color: white; font-weight: bold; }");
+    clear_trajectory_button_->setStyleSheet("QPushButton { background-color: #845ef7; color: white; font-weight: bold; }");
+
     sim_layout->addWidget(reset_world_button_);
     sim_layout->addWidget(reset_ekf_button_);
+    sim_layout->addWidget(clear_trajectory_button_);
+
 
     QHBoxLayout* arm_layout = new QHBoxLayout;
     arm_button_ = new QPushButton("解锁");
@@ -305,6 +311,10 @@ void DroneControlPanel::setup_ui()
     connect(stop_goto_button_, SIGNAL(clicked()), this, SLOT(on_stop_goto_button_clicked()));
     connect(reset_world_button_, SIGNAL(clicked()), this, SLOT(on_reset_world_button_clicked()));
     connect(reset_ekf_button_, SIGNAL(clicked()), this, SLOT(on_reset_ekf_button_clicked()));
+
+    // 新增：轨迹清空按钮
+    connect(clear_trajectory_button_, SIGNAL(clicked()), this, SLOT(clear_trajectory()));
+
     
     // 新增：逃逸功能信号槽
     connect(auto_takeoff_button_, SIGNAL(clicked()), this, SLOT(on_auto_takeoff_button_clicked()));
@@ -336,7 +346,26 @@ void DroneControlPanel::setup_ros()
 
     // setpoint_raw/local 发布器（PX4 内部控制器）
     raw_sp_pub_ = nh_.advertise<mavros_msgs::PositionTarget>("mavros/setpoint_raw/local", 10);
+    
+    // 轨迹显示发布器
+    trajectory_pub_ = nh_.advertise<nav_msgs::Path>("drone_trajectory_path", 10);
+    trajectory_marker_pub_ = nh_.advertise<visualization_msgs::Marker>("drone_trajectory_marker", 10);
+    
+    // 初始化轨迹路径
+    trajectory_path_.header.frame_id = "map";  // 或者使用你的坐标系
+    
+
+    // 初始化轨迹相关变量
+    last_trajectory_update_ = ros::Time::now();
+    last_trajectory_publish_ = ros::Time::now();
+    trajectory_dirty_ = false;
+    
+    // 预分配内存
+    trajectory_points_.reserve(MAX_TRAJECTORY_POINTS);
+    trajectory_path_.poses.reserve(MAX_TRAJECTORY_POINTS);
+
 }
+
 
 void DroneControlPanel::state_callback(const mavros_msgs::State::ConstPtr& msg)
 {
@@ -351,6 +380,8 @@ void DroneControlPanel::battery_callback(const sensor_msgs::BatteryState::ConstP
 void DroneControlPanel::pose_callback(const geometry_msgs::PoseStamped::ConstPtr& msg)
 {
     current_pose_ = *msg;
+        // 更新轨迹记录
+    update_trajectory();
 }
 
 void DroneControlPanel::ekf_status_callback(const mavros_msgs::EstimatorStatus::ConstPtr& msg)
@@ -433,6 +464,258 @@ bool DroneControlPanel::check_preflight_conditions()
     return true;
 }
 
+// 分离路径更新和RViz发布
+void DroneControlPanel::update_trajectory_path()
+{
+    trajectory_path_.header.stamp = ros::Time::now();
+    trajectory_path_.poses.clear();
+    trajectory_path_.poses.reserve(trajectory_points_.size());  // 预分配内存
+    
+    for (const auto& point : trajectory_points_) {
+        geometry_msgs::PoseStamped pose;
+        pose.header = trajectory_path_.header;
+        pose.pose.position = point;
+        pose.pose.orientation.w = 1.0;  // 默认朝向
+        trajectory_path_.poses.push_back(pose);
+    }
+}
+
+// 降低频率的RViz发布
+void DroneControlPanel::publish_trajectory_to_rviz()
+{
+    if (trajectory_points_.empty()) {
+        return;
+    }
+    
+    // 发布路径（降采样以减少RViz负担）
+    publish_trajectory();
+    
+    // 仅在轨迹有显著变化时发布标记
+    static size_t last_published_size = 0;
+    if (trajectory_points_.size() != last_published_size || 
+        trajectory_points_.size() % 50 == 0) {  // 每50个点更新一次标记
+        publish_trajectory_markers();
+        last_published_size = trajectory_points_.size();
+    }
+}
+
+
+// 优化后的轨迹更新函数
+void DroneControlPanel::update_trajectory()
+{
+    // return;
+    ros::Time now = ros::Time::now();
+    
+    // 控制轨迹更新频率，避免过于密集
+    if ((now - last_trajectory_update_).toSec() < TRAJECTORY_UPDATE_INTERVAL) {
+        return;
+    }
+    
+    // 只有在无人机解锁且位置有效时才记录轨迹
+    if (!current_state_.armed || !current_state_.connected) {
+        return;
+    }
+    
+    // 检查位置数据是否有效和新鲜
+    if (std::abs(current_pose_.pose.position.x) > 1000.0 || 
+        std::abs(current_pose_.pose.position.y) > 1000.0 || 
+        std::abs(current_pose_.pose.position.z) > 1000.0 ||
+        (now - current_pose_.header.stamp).toSec() > 0.5) {  // 位置数据不能超过500ms
+        return;  // 跳过异常或过旧的位置数据
+    }
+    
+    // 添加新的轨迹点
+    geometry_msgs::Point new_point;
+    new_point.x = current_pose_.pose.position.x;
+    new_point.y = current_pose_.pose.position.y;
+    new_point.z = current_pose_.pose.position.z;
+    
+    // 检查是否与上一个点距离足够远（避免重复点和减少点数）
+    bool should_add = true;
+    if (!trajectory_points_.empty()) {
+        const auto& last_point = trajectory_points_.back();
+        double distance = std::sqrt(
+            std::pow(new_point.x - last_point.x, 2) +
+            std::pow(new_point.y - last_point.y, 2) +
+            std::pow(new_point.z - last_point.z, 2)
+        );
+        
+        should_add = (distance >= TRAJECTORY_DISTANCE_THRESHOLD);
+    }
+    
+    if (should_add) {
+        // 使用更高效的内存管理
+        if (trajectory_points_.size() >= MAX_TRAJECTORY_POINTS) {
+            // 一次性删除多个旧点，减少频繁删除操作
+            size_t points_to_remove = MAX_TRAJECTORY_POINTS / 4;  // 删除1/4的旧点
+            trajectory_points_.erase(trajectory_points_.begin(), 
+                                   trajectory_points_.begin() + points_to_remove);
+        }
+        
+        trajectory_points_.push_back(new_point);
+        trajectory_dirty_ = true;  // 标记需要重新发布
+        
+        // 更新路径消息（但不立即发布）
+        update_trajectory_path();
+    }
+    
+    last_trajectory_update_ = now;
+    
+    // 控制RViz发布频率
+    if (trajectory_dirty_ && 
+        (now - last_trajectory_publish_).toSec() > TRAJECTORY_PUBLISH_INTERVAL) {
+        publish_trajectory_to_rviz();
+        last_trajectory_publish_ = now;
+        trajectory_dirty_ = false;
+    }
+}
+
+
+// 优化的轨迹发布（可选择降采样）
+void DroneControlPanel::publish_trajectory()
+{
+    if (trajectory_path_.poses.empty()) {
+        return;
+    }
+    
+    // 对于大量点的轨迹，进行降采样
+    if (trajectory_path_.poses.size() > 200) {
+        nav_msgs::Path sampled_path = trajectory_path_;
+        sampled_path.poses.clear();
+        
+        // 每隔几个点取一个（保持首尾点）
+        size_t step = trajectory_path_.poses.size() / 150;  // 最多保留150个点用于显示
+        step = std::max(step, size_t(1));
+        
+        for (size_t i = 0; i < trajectory_path_.poses.size(); i += step) {
+            sampled_path.poses.push_back(trajectory_path_.poses[i]);
+        }
+        
+        // 确保包含最后一个点
+        if (!sampled_path.poses.empty() && 
+            sampled_path.poses.back().header.stamp != trajectory_path_.poses.back().header.stamp) {
+            sampled_path.poses.push_back(trajectory_path_.poses.back());
+        }
+        
+        trajectory_pub_.publish(sampled_path);
+    } else {
+        trajectory_pub_.publish(trajectory_path_);
+    }
+}
+
+// 优化的标记发布
+void DroneControlPanel::publish_trajectory_markers()
+{
+    if (trajectory_points_.empty()) {
+        return;
+    }
+    
+    // 线条标记 - 使用降采样的点
+    visualization_msgs::Marker line_marker;
+    line_marker.header.frame_id = "map";
+    line_marker.header.stamp = ros::Time::now();
+    line_marker.ns = "drone_trajectory";
+    line_marker.id = 0;
+    line_marker.type = visualization_msgs::Marker::LINE_STRIP;
+    line_marker.action = visualization_msgs::Marker::ADD;
+    
+    // 设置线条属性
+    line_marker.scale.x = 0.05;
+    line_marker.color.r = 0.0;
+    line_marker.color.g = 1.0;
+    line_marker.color.b = 0.0;
+    line_marker.color.a = 0.8;
+    line_marker.pose.orientation.w = 1.0;
+    
+    // 降采样添加点（避免RViz渲染过多点）
+    size_t step = std::max(size_t(1), trajectory_points_.size() / 100);
+    for (size_t i = 0; i < trajectory_points_.size(); i += step) {
+        line_marker.points.push_back(trajectory_points_[i]);
+    }
+    
+    // 确保包含最后一个点
+    if (!line_marker.points.empty() && trajectory_points_.size() > 1) {
+        line_marker.points.push_back(trajectory_points_.back());
+    }
+    
+    trajectory_marker_pub_.publish(line_marker);
+    
+    // 只在必要时发布起点和终点标记
+    publish_start_end_markers();
+}
+
+// 起点终点标记（降低更新频率）
+void DroneControlPanel::publish_start_end_markers()
+{
+    if (trajectory_points_.size() < 2) {
+        return;
+    }
+    
+    ros::Time now = ros::Time::now();
+    
+    // 起点标记（蓝色球）
+    visualization_msgs::Marker start_marker;
+    start_marker.header.frame_id = "map";
+    start_marker.header.stamp = now;
+    start_marker.ns = "drone_trajectory";
+    start_marker.id = 1;
+    start_marker.type = visualization_msgs::Marker::SPHERE;
+    start_marker.action = visualization_msgs::Marker::ADD;
+    
+    start_marker.pose.position = trajectory_points_.front();
+    start_marker.pose.orientation.w = 1.0;
+    
+    start_marker.scale.x = 0.2;
+    start_marker.scale.y = 0.2;
+    start_marker.scale.z = 0.2;
+    
+    start_marker.color.r = 0.0;
+    start_marker.color.g = 0.0;
+    start_marker.color.b = 1.0;
+    start_marker.color.a = 1.0;
+    
+    trajectory_marker_pub_.publish(start_marker);
+    
+    // 终点标记（红色球）
+    visualization_msgs::Marker end_marker = start_marker;
+    end_marker.id = 2;
+    end_marker.pose.position = trajectory_points_.back();
+    end_marker.color.r = 1.0;
+    end_marker.color.g = 0.0;
+    end_marker.color.b = 0.0;
+    
+    trajectory_marker_pub_.publish(end_marker);
+}
+
+// 优化的清空轨迹函数
+void DroneControlPanel::clear_trajectory()
+{
+    if (trajectory_points_.empty()) {
+        log_info("轨迹已经是空的");
+        return;
+    }
+    
+    // 清空轨迹数据
+    trajectory_points_.clear();
+    trajectory_path_.poses.clear();
+    trajectory_dirty_ = false;
+    
+    // 发布空的标记来清除RViz中的显示
+    visualization_msgs::Marker clear_marker;
+    clear_marker.header.frame_id = "map";
+    clear_marker.header.stamp = ros::Time::now();
+    clear_marker.ns = "drone_trajectory";
+    clear_marker.action = visualization_msgs::Marker::DELETEALL;
+    
+    trajectory_marker_pub_.publish(clear_marker);
+    
+    // 发布空路径
+    trajectory_path_.header.stamp = ros::Time::now();
+    trajectory_pub_.publish(trajectory_path_);
+    
+    log_info("飞行轨迹已清空");
+}
+
 bool DroneControlPanel::check_ekf_ready()
 {
     // 检查关键的EKF标志位
@@ -461,6 +744,8 @@ bool DroneControlPanel::check_ekf_ready_silent()
            ekf_status_.velocity_horiz_status_flag && 
            ekf_status_.pos_horiz_rel_status_flag;
 }
+
+
 
 void DroneControlPanel::update_status()
 {
@@ -689,6 +974,7 @@ void DroneControlPanel::on_reset_world_button_clicked()
         "这将：\n"
         "• 重置所有物体位置\n"
         "• 清除物理状态\n"
+        "• 清空飞行轨迹\n"
         "• 可能需要等待EKF重新收敛\n\n"
         "确定要继续吗？",
         QMessageBox::Yes | QMessageBox::No
@@ -705,7 +991,10 @@ void DroneControlPanel::on_reset_world_button_clicked()
         waiting_for_ekf_ = true;
         reset_time_ = ros::Time::now();
         
-        log_success("Gazebo仿真世界复位成功！系统将监控EKF状态，收敛后自动解除限制");
+        // 清空轨迹
+        clear_trajectory();
+        
+        log_success("Gazebo仿真世界复位成功！轨迹已清空，系统将监控EKF状态，收敛后自动解除限制");
         
         // 停止所有自动控制
         goto_active_ = false;
@@ -1317,6 +1606,8 @@ void DroneControlPanel::save(rviz::Config config) const
 }
 
 } // namespace drone_rviz_plugin
+// ===== 轨迹清空功能 =====
+
 
 // 注册插件
 PLUGINLIB_EXPORT_CLASS(drone_rviz_plugin::DroneControlPanel, rviz::Panel)

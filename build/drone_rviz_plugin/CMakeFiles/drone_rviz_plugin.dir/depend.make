@@ -21,6 +21,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/PoseStamped.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/Quaternion.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/geometry_msgs/Vector3.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/nav_msgs/Path.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/advertise_options.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/advertise_service_options.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/ros/assert.h
@@ -81,10 +82,12 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/moc
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/rviz/panel.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/rviz/rviz_export.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/sensor_msgs/BatteryState.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/ColorRGBA.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/Header.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/Empty.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/visualization_msgs/Marker.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/drone_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtCore/QDateTime
@@ -275,6 +278,7 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/PoseStamped.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/Quaternion.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/geometry_msgs/Vector3.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/nav_msgs/Path.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/pluginlib/class_list_macros.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/pluginlib/class_list_macros.hpp
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/ros/advertise_options.h
@@ -337,10 +341,12 @@ drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_pane
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/rviz/panel.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/rviz/rviz_export.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/sensor_msgs/BatteryState.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_msgs/ColorRGBA.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_msgs/Header.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_srvs/Empty.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyRequest.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_srvs/EmptyResponse.h
+drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/visualization_msgs/Marker.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 drone_rviz_plugin/CMakeFiles/drone_rviz_plugin.dir/src/panels/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtCore/QDateTime

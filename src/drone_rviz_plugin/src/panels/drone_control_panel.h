@@ -1,115 +1,78 @@
 #ifndef DRONE_CONTROL_PANEL_H
 #define DRONE_CONTROL_PANEL_H
 
-#include <QWidget>
+#include <rviz/panel.h>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
-#include <QPushButton>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QProgressBar>
-#include <QGroupBox>
 #include <QTimer>
-#include <QMessageBox>
 #include <QTabWidget>
 #include <QComboBox>
-#include <QSpinBox>
 #include <QDoubleSpinBox>
+#include <QSpinBox>
 #include <QTextEdit>
 #include <QScrollBar>
 #include <QDateTime>
-
-#include <rviz/panel.h>
-#include <rviz/config.h>
+#include <QMessageBox>
 
 #include <ros/ros.h>
+#include <mavros_msgs/State.h>
 #include <mavros_msgs/CommandBool.h>
 #include <mavros_msgs/CommandTOL.h>
 #include <mavros_msgs/SetMode.h>
-#include <mavros_msgs/State.h>
 #include <mavros_msgs/PositionTarget.h>
 #include <mavros_msgs/EstimatorStatus.h>
 #include <sensor_msgs/BatteryState.h>
 #include <geometry_msgs/PoseStamped.h>
 #include <std_srvs/Empty.h>
-
-#include <cmath>
+#include <nav_msgs/Path.h>
+#include <visualization_msgs/Marker.h>
 
 namespace drone_rviz_plugin
 {
 
+enum EscapeType {
+    SNAKE_PATTERN = 0,
+    SPIRAL_PATTERN = 1
+};
+// 在 drone_control_panel.h 文件中，找到类定义部分，按照以下方式修改：
+
 class DroneControlPanel : public rviz::Panel
 {
-    Q_OBJECT  // 确保 Q_OBJECT 宏位于类定义的顶部
+    Q_OBJECT
 
 public:
-    explicit DroneControlPanel(QWidget* parent = 0);
-    ~DroneControlPanel() override;
+    DroneControlPanel(QWidget* parent = nullptr);
+    ~DroneControlPanel();
 
+    // RViz Panel 接口
     void load(const rviz::Config& config) override;
     void save(rviz::Config config) const override;
 
-private Q_SLOTS:  // 确保槽函数在 private Q_SLOTS 部分声明
-    // 基础控制
-    void on_arm_button_clicked();
-    void on_disarm_button_clicked();
-    void on_takeoff_button_clicked();
-    void on_land_button_clicked();
-    void on_offboard_button_clicked();
-    void on_mission_button_clicked();
-    void update_status();
-
-    // Goto 控制（使用 setpoint_raw/local）
-    void on_goto_button_clicked();
-    void on_stop_goto_button_clicked();
-    void publish_setpoint_tick();
-
-    // 仿真复位按钮点击处理
-    void on_reset_world_button_clicked();
-
-    // 新增：EKF重置和等待
-    void on_reset_ekf_button_clicked();
-
-    // 新增：逃逸功能
-    void on_auto_takeoff_button_clicked();
-    void on_escape_button_clicked();
-    void on_stop_escape_button_clicked();
-    void on_escape_type_changed();
-
-    // 延迟通知处理
-    void handle_pending_notifications();
-
-    // 日志终端处理
-    void clear_log();
-
 private:
-    void setup_ui();
-    void setup_ros();
+    // ===== 轨迹相关常量（删除重复的定义，只保留这一份）=====
+    static constexpr double TRAJECTORY_UPDATE_INTERVAL = 0.2;  // 200ms更新间隔
+    static constexpr double TRAJECTORY_DISTANCE_THRESHOLD = 0.1; // 10cm距离阈值
+    static constexpr size_t MAX_TRAJECTORY_POINTS = 500;  // 最大轨迹点数
+    static constexpr double TRAJECTORY_PUBLISH_INTERVAL = 0.5;  // RViz发布间隔500ms
 
-    // ROS
-    ros::NodeHandle nh_;
-    ros::ServiceClient arming_client_;
-    ros::ServiceClient takeoff_client_;
-    ros::ServiceClient land_client_;
-    ros::ServiceClient set_mode_client_;
-    ros::ServiceClient reset_world_client_;
-    
-    ros::Subscriber state_sub_;
-    ros::Subscriber battery_sub_;
-    ros::Subscriber pose_sub_;
-    ros::Subscriber ekf_status_sub_;  // 新增：EKF状态订阅
+    // ===== UI 组件 =====
+    // 状态显示
+    QLabel* connection_status_;
+    QLabel* flight_mode_;
+    QLabel* armed_status_;
+    QLabel* ekf_status_label_;
+    QLabel* pose_timestamp_label_;
+    QProgressBar* battery_bar_;
+    QLabel* altitude_label_;
+    QLabel* position_label_;
 
-    // PositionTarget 发布器（PX4 内部控制器）
-    ros::Publisher raw_sp_pub_;
-
-    // 回调
-    void state_callback(const mavros_msgs::State::ConstPtr& msg);
-    void battery_callback(const sensor_msgs::BatteryState::ConstPtr& msg);
-    void pose_callback(const geometry_msgs::PoseStamped::ConstPtr& msg);
-    void ekf_status_callback(const mavros_msgs::EstimatorStatus::ConstPtr& msg);  // 新增
-
-    // UI 组件
+    // 基础控制
     QPushButton* arm_button_;
     QPushButton* disarm_button_;
     QPushButton* takeoff_button_;
@@ -117,33 +80,21 @@ private:
     QPushButton* offboard_button_;
     QPushButton* mission_button_;
     QPushButton* reset_world_button_;
-    QPushButton* reset_ekf_button_;  // 新增：EKF重置按钮
-
-    QLabel* connection_status_;
-    QLabel* flight_mode_;
-    QLabel* armed_status_;
-    QLabel* ekf_status_label_;       // 新增：EKF状态显示
-    QLabel* pose_timestamp_label_;   // 新增：位置数据时间戳
-    QProgressBar* battery_bar_;
-    QLabel* altitude_label_;
-    QLabel* position_label_;
-
+    QPushButton* reset_ekf_button_;
+    QPushButton* clear_trajectory_button_;  // 清空轨迹按钮
     QLineEdit* takeoff_altitude_;
 
-    // 翻页功能
+    // 翻页控件
     QTabWidget* tab_widget_;
 
-    // 终端日志窗口
-    QTextEdit* log_terminal_;
-    QPushButton* clear_log_button_;
+    // 飞行规格控制
+    QLineEdit* spec_cruise_xy_speed_;
+    QLineEdit* spec_cruise_z_speed_;
+    QLineEdit* spec_yaw_rate_;
+    QLineEdit* spec_pos_tolerance_;
+    QLineEdit* spec_timeout_s_;
 
-    // 第一页：飞行规格 + 飞往固定点
-    QLineEdit* spec_cruise_xy_speed_;   // m/s
-    QLineEdit* spec_cruise_z_speed_;    // m/s
-    QLineEdit* spec_yaw_rate_;          // deg/s（信息展示）
-    QLineEdit* spec_pos_tolerance_;     // m
-    QLineEdit* spec_timeout_s_;         // s
-
+    // 目标位置控制
     QLineEdit* goal_x_;
     QLineEdit* goal_y_;
     QLineEdit* goal_z_;
@@ -151,72 +102,128 @@ private:
     QPushButton* goto_button_;
     QPushButton* stop_goto_button_;
 
-    // 第二页：逃逸功能
-    QDoubleSpinBox* auto_takeoff_height_;   // 自动起飞高度
-    QPushButton* auto_takeoff_button_;      // 自动起飞按钮
-    QPushButton* escape_button_;            // 一键逃逸按钮
-    QPushButton* stop_escape_button_;       // 停止逃逸按钮
-    
-    QComboBox* escape_type_combo_;          // 逃逸轨迹类型选择
-    QDoubleSpinBox* escape_amplitude_;      // 轨迹振幅
-    QDoubleSpinBox* escape_frequency_;      // 轨迹频率
-    QDoubleSpinBox* escape_speed_;          // 逃逸速度
-    QDoubleSpinBox* escape_climb_rate_;     // 爬升速率
-    QSpinBox* escape_duration_;             // 逃逸持续时间(秒)
+    // 自动起飞控制
+    QDoubleSpinBox* auto_takeoff_height_;
+    QPushButton* auto_takeoff_button_;
 
-    // 定时器
-    QTimer* update_timer_;    // 状态刷新（10Hz）
-    QTimer* setpoint_timer_;  // 指令发布（20Hz）
+    // 逃逸功能控件
+    QComboBox* escape_type_combo_;
+    QDoubleSpinBox* escape_amplitude_;
+    QDoubleSpinBox* escape_frequency_;
+    QDoubleSpinBox* escape_speed_;
+    QDoubleSpinBox* escape_climb_rate_;
+    QSpinBox* escape_duration_;
+    QPushButton* escape_button_;
+    QPushButton* stop_escape_button_;
 
-    // 状态变量
+    // 日志终端
+    QTextEdit* log_terminal_;
+    QPushButton* clear_log_button_;
+
+    // ===== ROS 组件 =====
+    ros::NodeHandle nh_;
+
+    // 服务客户端
+    ros::ServiceClient arming_client_;
+    ros::ServiceClient takeoff_client_;
+    ros::ServiceClient land_client_;
+    ros::ServiceClient set_mode_client_;
+    ros::ServiceClient reset_world_client_;
+
+    // 订阅者
+    ros::Subscriber state_sub_;
+    ros::Subscriber battery_sub_;
+    ros::Subscriber pose_sub_;
+    ros::Subscriber ekf_status_sub_;
+
+    // 发布者
+    ros::Publisher raw_sp_pub_;
+    ros::Publisher trajectory_pub_;
+    ros::Publisher trajectory_marker_pub_;
+
+    // ===== 状态变量 =====
     mavros_msgs::State current_state_;
     sensor_msgs::BatteryState battery_state_;
     geometry_msgs::PoseStamped current_pose_;
-    mavros_msgs::EstimatorStatus ekf_status_;  // 新增：EKF状态
+    geometry_msgs::PoseStamped target_pose_;
+    mavros_msgs::EstimatorStatus ekf_status_;
 
-    // 导航状态
-    bool goto_active_ = false;      // 正在导航到目标
-    bool hold_active_ = false;      // 到达后保持悬停（持续发送 setpoint）
+    // 控制状态
+    bool goto_active_ = false;
+    bool hold_active_ = false;
+    bool auto_takeoff_active_ = false;
+    bool escape_active_ = false;
+    bool waiting_for_ekf_ = false;
+
+    // 时间戳
     ros::Time goto_start_time_;
-    geometry_msgs::PoseStamped target_pose_; // 仅保存目标（ENU）
+    ros::Time reset_time_;
+    ros::Time escape_start_time_;
+    ros::Time last_trajectory_update_;
+    ros::Time last_trajectory_publish_;  // 新增：RViz发布时间戳
 
-    // 逃逸功能状态
+    // 逃逸相关
     enum EscapeType {
-        SNAKE_PATTERN,   // 蛇形轨迹
-        SPIRAL_PATTERN   // 螺旋轨迹
+        SNAKE_PATTERN = 0,
+        SPIRAL_PATTERN = 1
     };
-    
-    bool auto_takeoff_active_ = false;    // 自动起飞状态
-    bool escape_active_ = false;          // 逃逸状态
-    ros::Time escape_start_time_;         // 逃逸开始时间
-    geometry_msgs::PoseStamped escape_start_pose_;  // 逃逸起始位置
-    EscapeType current_escape_type_;      // 当前逃逸类型
-    double escape_progress_;              // 逃逸进度参数(0-1)
+    EscapeType current_escape_type_;
+    geometry_msgs::PoseStamped escape_start_pose_;
+    double escape_progress_;
 
-    // 状态通知（避免阻塞弹窗）
+    // 轨迹相关变量
+    std::vector<geometry_msgs::Point> trajectory_points_;
+    nav_msgs::Path trajectory_path_;
+    bool trajectory_dirty_ = false;  // 新增：标记轨迹是否需要重新发布
+
+    // 定时器
+    QTimer* update_timer_;
+    QTimer* setpoint_timer_;
+    QTimer* notification_timer_;
+
+    // 通知标志
     bool pending_goto_complete_ = false;
     bool pending_takeoff_complete_ = false;
     bool pending_escape_complete_ = false;
-    QTimer* notification_timer_;          // 延迟通知定时器
 
-    // 起飞辅助（速度上升）
-    double min_takeoff_alt_ = 1.0;  // 若当前高度低于此值，优先用 vz>0 拉升
-    double ascend_vz_cap_   = 1.5;  // 安全上限（m/s）
+    // 常量定义
+    static constexpr double EKF_WAIT_TIME = 10.0;
+    static constexpr double min_takeoff_alt_ = 0.5;
+    static constexpr double ascend_vz_cap_ = 2.0;
 
-    // 新增：复位后等待状态
-    bool waiting_for_ekf_ = false;
-    ros::Time reset_time_;
-    const double EKF_WAIT_TIME = 5.0;  // 复位后等待EKF收敛的时间(秒)
+    // ===== 私有方法 =====
+    void setup_ui();
+    void setup_ros();
 
-    // 帮助方法
+    // ROS 回调
+    void state_callback(const mavros_msgs::State::ConstPtr& msg);
+    void battery_callback(const sensor_msgs::BatteryState::ConstPtr& msg);
+    void pose_callback(const geometry_msgs::PoseStamped::ConstPtr& msg);
+    void ekf_status_callback(const mavros_msgs::EstimatorStatus::ConstPtr& msg);
+
+    // 飞行控制辅助函数
+    bool check_preflight_conditions();
+    bool check_ekf_ready();
+    bool check_ekf_ready_silent();
     bool ensure_offboard_and_armed();
-    bool check_preflight_conditions();     // 新增：预检查
-    bool check_ekf_ready();                // 新增：EKF就绪检查
-    bool check_ekf_ready_silent();         // 新增：静默EKF检查
-    void reset_ekf_origin();               // 新增：重置EKF原点
-    double get_current_yaw_rad() const;    // 新增：获取当前偏航角
-    inline double deg2rad(double d) const { return d * M_PI / 180.0; }
+    double get_current_yaw_rad() const;
     double get_target_yaw_rad() const;
+    void send_position_target(double x, double y, double z, double yaw_rad);
+    void send_velocity_target(double vx, double vy, double vz, double yaw_rad);
+
+    // 轨迹相关函数
+    void update_trajectory();
+    void update_trajectory_path();  // 新增：分离的路径更新函数
+    void publish_trajectory();
+    void publish_trajectory_markers();
+    void publish_trajectory_to_rviz();  // 新增：降频RViz发布函数
+    void publish_start_end_markers();  // 新增：起点终点标记函数
+    
+
+    // 逃逸轨迹计算
+    void update_escape_trajectory();
+    void calculate_snake_trajectory(double progress, double& x, double& y, double& z, double& yaw);
+    void calculate_spiral_trajectory(double progress, double& x, double& y, double& z, double& yaw);
 
     // 日志系统
     void log_message(const QString& level, const QString& message);
@@ -225,16 +232,40 @@ private:
     void log_error(const QString& message);
     void log_success(const QString& message);
 
-    // 逃逸轨迹计算
-    void calculate_snake_trajectory(double progress, double& x, double& y, double& z, double& yaw);
-    void calculate_spiral_trajectory(double progress, double& x, double& y, double& z, double& yaw);
-    void update_escape_trajectory();       // 更新逃逸轨迹
+    // 度弧度转换
+    double deg2rad(double deg) const { return deg * M_PI / 180.0; }
+    double rad2deg(double rad) const { return rad * 180.0 / M_PI; }
 
-    // 发送 PositionTarget（两种形态）
-    void send_position_target(double x, double y, double z, double yaw_rad);
-    void send_velocity_target(double vx, double vy, double vz, double yaw_rad);
+private slots:
+    // 定时器槽函数
+    void clear_trajectory();
+    void update_status();
+    void publish_setpoint_tick();
+    void handle_pending_notifications();
+
+    // 基础控制槽函数
+    void on_arm_button_clicked();
+    void on_disarm_button_clicked();
+    void on_takeoff_button_clicked();
+    void on_land_button_clicked();
+    void on_offboard_button_clicked();
+    void on_mission_button_clicked();
+    void on_reset_world_button_clicked();
+    void on_reset_ekf_button_clicked();
+
+    // 导航控制槽函数
+    void on_goto_button_clicked();
+    void on_stop_goto_button_clicked();
+
+    // 逃逸功能槽函数
+    void on_auto_takeoff_button_clicked();
+    void on_escape_button_clicked();
+    void on_stop_escape_button_clicked();
+    void on_escape_type_changed();
+
+    // 轨迹和日志槽函数
+    void clear_log();
 };
-
 } // namespace drone_rviz_plugin
 
 #endif // DRONE_CONTROL_PANEL_H
