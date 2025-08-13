@@ -817,6 +817,8 @@ bool DroneControlPanel::ensure_offboard_and_armed()
     
     // 预流：发送当前位置保持（而不是零速度），防止位置跳变
     double current_yaw = get_current_yaw_rad();
+    log_info("开始预流，发送当前位置保持指令...");
+    
     for (int i = 0; i < 50; ++i) {  // 增加预流时间到1秒
         send_position_target(
             current_pose_.pose.position.x,
@@ -834,6 +836,8 @@ bool DroneControlPanel::ensure_offboard_and_armed()
         log_error("无法切换到OFFBOARD模式");
         return false;
     }
+    
+    log_success("已切换到OFFBOARD模式");
 
     if (!current_state_.armed) {
         mavros_msgs::CommandBool arm_cmd; 
@@ -842,7 +846,9 @@ bool DroneControlPanel::ensure_offboard_and_armed()
             log_error("无法解锁，请检查EKF状态");
             return false;
         }
+        log_success("无人机已解锁");
     }
+    
     return true;
 }
 
@@ -906,21 +912,29 @@ void DroneControlPanel::on_goto_button_clicked()
                .arg(gx).arg(gy).arg(gz).arg(yaw_deg));
 }
 
+// 2. 修复 on_stop_goto_button_clicked() - 停止时切换到悬停保持
 void DroneControlPanel::on_stop_goto_button_clicked()
 {
     goto_active_ = false;
-    hold_active_ = false;
     auto_takeoff_active_ = false;
     escape_active_ = false;
+    
+    // 重要：切换到悬停保持，设置当前位置为目标
+    if (current_state_.armed && current_state_.mode == "OFFBOARD") {
+        hold_active_ = true;
+        target_pose_.pose.position = current_pose_.pose.position;
+        target_pose_.pose.orientation = current_pose_.pose.orientation;
+        log_info("已停止所有自动控制，进入悬停保持模式");
+    } else {
+        hold_active_ = false;
+        log_info("已停止所有自动控制");
+    }
     
     // 清除待发送通知
     pending_goto_complete_ = false;
     pending_takeoff_complete_ = false;
     pending_escape_complete_ = false;
-    
-    log_info("已停止所有自动控制");
 }
-
 void DroneControlPanel::handle_pending_notifications()
 {
     // 处理待发送的通知，使用日志系统而不是弹窗
@@ -1017,8 +1031,8 @@ void DroneControlPanel::publish_setpoint_tick()
         if (current_height >= target_height - 0.2) {
             // 到达目标高度，停止自动起飞
             auto_takeoff_active_ = false;
-            QMessageBox::information(this, "起飞完成", 
-                QString("已到达目标高度 %1m，可以开始逃逸操作").arg(target_height));
+            // QMessageBox::information(this, "起飞完成", 
+            //     QString("已到达目标高度 %1m，可以开始逃逸操作").arg(target_height));
         } else {
             // 继续上升
             send_velocity_target(0.0, 0.0, std::min(2.0, target_height - current_height), current_yaw);
@@ -1055,7 +1069,7 @@ void DroneControlPanel::publish_setpoint_tick()
     if (dist_xy <= tol && dist_z <= tol) {
         goto_active_ = false;
         hold_active_ = true;
-        QMessageBox::information(this, "到达", "已到达目标点，进入悬停保持");
+        // QMessageBox::information(this, "到达", "已到达目标点，进入悬停保持");
         return;
     }
 
