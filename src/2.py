@@ -19,3 +19,4 @@ v = [5, 3, 0]         # 风速向量 (m/s)
 
 F_d = drag_force_3d(rho, Cd, A, v)  # 输出: [Fx, Fy, Fz]
 print(F_d)
+

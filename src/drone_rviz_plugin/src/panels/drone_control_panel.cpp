@@ -3,6 +3,8 @@
 #include <QMessageBox>
 #include <algorithm>
 #include "std_srvs/Empty.h"  // 添加这个头文件
+// #include <mavros_msgs/Heartbeat.h>
+
 namespace drone_rviz_plugin
 {
 
@@ -25,12 +27,16 @@ DroneControlPanel::DroneControlPanel(QWidget* parent)
 
 DroneControlPanel::~DroneControlPanel() = default;
 
+// 发布心跳消息
+
+
 void DroneControlPanel::on_reset_world_button_clicked()
 {
     std_srvs::Empty srv;
     if (reset_world_client_.call(srv))
     {
         QMessageBox::information(this, "成功", "仿真世界已复位");
+
     }
     else
     {
