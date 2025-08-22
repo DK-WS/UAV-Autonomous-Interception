@@ -111,8 +111,8 @@ utils/quadrotor_msgs/CMakeFiles/quadrotor_msgs_generate_messages_eus: /home/tj/d
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/OutputData.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/OutputData.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Generating EusLisp code from quadrotor_msgs/OutputData.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/OutputData.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
@@ -139,9 +139,9 @@ utils/quadrotor_msgs/CMakeFiles/quadrotor_msgs_generate_messages_eus: /home/tj/d
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SO3Command.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/AuxCommand.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SO3Command.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Generating EusLisp code from quadrotor_msgs/SO3Command.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SO3Command.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
@@ -160,15 +160,15 @@ utils/quadrotor_msgs/CMakeFiles/quadrotor_msgs_generate_messages_eus: /home/tj/d
 
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/Odometry.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/TwistWithCovariance.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Twist.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseWithCovariance.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/nav_msgs/msg/Odometry.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/TwistWithCovariance.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Twist.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseWithCovariance.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/nav_msgs/msg/Odometry.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Odometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Generating EusLisp code from quadrotor_msgs/Odometry.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/Odometry.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
@@ -193,8 +193,8 @@ utils/quadrotor_msgs/CMakeFiles/quadrotor_msgs_generate_messages_eus: /home/tj/d
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/ReplanCheck.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/ReplanCheck.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Generating EusLisp code from quadrotor_msgs/ReplanCheck.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/ReplanCheck.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
@@ -212,38 +212,38 @@ utils/quadrotor_msgs/CMakeFiles/quadrotor_msgs_generate_messages_eus: /home/tj/d
 
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SwarmCommand.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseStamped.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/nav_msgs/msg/Path.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseStamped.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmCommand.l: /opt/ros/noetic/share/nav_msgs/msg/Path.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Generating EusLisp code from quadrotor_msgs/SwarmCommand.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SwarmCommand.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/Replan.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseStamped.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/nav_msgs/msg/Path.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseStamped.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/nav_msgs/msg/Path.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/Replan.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Generating EusLisp code from quadrotor_msgs/Replan.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/Replan.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/lib/geneus/gen_eus.py
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SwarmOdometry.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/TwistWithCovariance.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Twist.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseWithCovariance.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
-/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/nav_msgs/msg/Odometry.msg
 /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Vector3.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Pose.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/TwistWithCovariance.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Twist.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/std_msgs/msg/Header.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/PoseWithCovariance.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/nav_msgs/msg/Odometry.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Quaternion.msg
+/home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg/SwarmOdometry.l: /opt/ros/noetic/share/geometry_msgs/msg/Point.msg
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/tj/drone_ws/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Generating EusLisp code from quadrotor_msgs/SwarmOdometry.msg"
 	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/geneus/cmake/../../../lib/geneus/gen_eus.py /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SwarmOdometry.msg -Iquadrotor_msgs:/home/tj/drone_ws/src/utils/quadrotor_msgs/msg -Igeometry_msgs:/opt/ros/noetic/share/geometry_msgs/cmake/../msg -Inav_msgs:/opt/ros/noetic/share/nav_msgs/cmake/../msg -Istd_msgs:/opt/ros/noetic/share/std_msgs/cmake/../msg -Iactionlib_msgs:/opt/ros/noetic/share/actionlib_msgs/cmake/../msg -p quadrotor_msgs -o /home/tj/drone_ws/devel/share/roseus/ros/quadrotor_msgs/msg
 

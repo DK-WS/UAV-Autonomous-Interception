@@ -1,8 +1,0 @@
-prefix=/home/tj/drone_ws/install
-
-Name: drone_gui
-Description: Description of drone_gui
-Version: 0.0.1
-Cflags: 
-Libs: -L${prefix}/lib 
-Requires: roscpp std_msgs geometry_msgs nav_msgs sensor_msgs mavros_msgs

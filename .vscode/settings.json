@@ -60,5 +60,6 @@
         "variant": "cpp",
         "bit": "cpp"
     },
-    "cmake.sourceDirectory": "/home/tj/drone_ws/src/drone_gui"
+    "cmake.sourceDirectory": "/home/tj/drone_ws/src/drone_gui",
+    "cmake.ignoreCMakeListsMissing": true
 }

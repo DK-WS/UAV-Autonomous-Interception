@@ -141,6 +141,7 @@ if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   include("/home/tj/drone_ws/build/utils/uav_utils/cmake_install.cmake")
   include("/home/tj/drone_ws/build/px4ctrl/cmake_install.cmake")
   include("/home/tj/drone_ws/build/utils/DecompROS/decomp_ros_utils/cmake_install.cmake")
+  include("/home/tj/drone_ws/build/drone_control_rviz_plugin/cmake_install.cmake")
   include("/home/tj/drone_ws/build/drone_rviz_plugin/cmake_install.cmake")
   include("/home/tj/drone_ws/build/utils/rviz_plugins/cmake_install.cmake")
 

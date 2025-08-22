@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /home/tj/drone_ws/build
 include utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_SO3Command.dir/progress.make
 
 utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_SO3Command:
-	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py quadrotor_msgs /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SO3Command.msg std_msgs/Header:geometry_msgs/Vector3:geometry_msgs/Quaternion:quadrotor_msgs/AuxCommand
+	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py quadrotor_msgs /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/SO3Command.msg std_msgs/Header:quadrotor_msgs/AuxCommand:geometry_msgs/Quaternion:geometry_msgs/Vector3
 
 _quadrotor_msgs_generate_messages_check_deps_SO3Command: utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_SO3Command
 _quadrotor_msgs_generate_messages_check_deps_SO3Command: utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_SO3Command.dir/build.make

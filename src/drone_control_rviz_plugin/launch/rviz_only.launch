@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 仅启动RViz和插件 -->
+  <node name="rviz" pkg="rviz" type="rviz" 
+        args="-d $(find drone_control_rviz_plugin)/config/drone_control.rviz" 
+        output="screen" required="true"/>
+</launch>

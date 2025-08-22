@@ -273,6 +273,15 @@
 /home/tj/drone_ws/build/utils/DecompROS/decomp_ros_utils/CMakeFiles/std_srvs_generate_messages_py.dir
 /home/tj/drone_ws/build/utils/DecompROS/decomp_ros_utils/CMakeFiles/test.dir
 /home/tj/drone_ws/build/utils/DecompROS/decomp_ros_utils/CMakeFiles/decomp_rviz_plugins_autogen.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/install/strip.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/install/local.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/install.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/list_install_components.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/rebuild_cache.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/edit_cache.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/test.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir
+/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin_autogen.dir
 /home/tj/drone_ws/build/drone_rviz_plugin/CMakeFiles/install/strip.dir
 /home/tj/drone_ws/build/drone_rviz_plugin/CMakeFiles/install/local.dir
 /home/tj/drone_ws/build/drone_rviz_plugin/CMakeFiles/edit_cache.dir

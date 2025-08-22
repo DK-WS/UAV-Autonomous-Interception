@@ -1,0 +1,9 @@
+<library path="lib/libdrone_control_rviz_plugin">
+  <class name="drone_control_rviz_plugin/DroneControlPanel" 
+         type="drone_control_rviz_plugin::DroneControlPanel" 
+         base_class_type="rviz::Panel">
+    <description>
+      无人机控制面板，提供一键起飞、拦截和基本控制功能。
+    </description>
+  </class>
+</library>

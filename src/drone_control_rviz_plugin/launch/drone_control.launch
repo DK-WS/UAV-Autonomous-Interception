@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 参数设置 -->
+  <param name="/drone_control/takeoff_height" value="2.0" />
+  <param name="use_sim_time" value="false" />
+  
+  <!-- 启动RViz -->
+  <node name="rviz" pkg="rviz" type="rviz" 
+        args="-d $(find drone_control_rviz_plugin)/config/drone_control.rviz" 
+        output="screen" required="true">
+    <remap from="/initialpose" to="/initialpose"/>
+    <remap from="/move_base_simple/goal" to="/move_base_simple/goal"/>
+  </node>
+
+  <!-- 可选：启动视觉检测节点 (如果存在) -->
+  <!-- 取消注释下面的行来启动您的视觉检测节点 -->
+  <!--
+  <node name="cv_hsv_node" pkg="cv_pkg" type="cv_hsv_node" output="screen">
+    <remap from="/uav0/camera/rgb/image_raw" to="/camera/rgb/image_raw"/>
+    <remap from="/uav0/camera/depth/image_raw" to="/camera/depth/image_raw"/>
+    <remap from="/uav0/camera/rgb/camera_info" to="/camera/rgb/camera_info"/>
+  </node>
+  -->
+
+  <!-- 可选：启动PX4控制节点 (如果存在) -->
+  <!-- 取消注释下面的行来启动您的控制节点 -->
+  <!--
+  <node name="px4ctrl" pkg="px4ctrl" type="px4ctrl_node" output="screen">
+    <param name="takeoff_land/enable" value="true"/>
+    <param name="takeoff_land/enable_auto_arm" value="true"/>
+    <param name="takeoff_land/height" value="2.0"/>
+    <param name="takeoff_land/speed" value="1.0"/>
+    
+    <param name="servo_gain/k1" value="0.5"/>
+    <param name="servo_gain/k2" value="0.3"/>
+    <param name="servo_gain/k3" value="0.1"/>
+    <param name="servo_gain/k4" value="0.05"/>
+    
+    <param name="msg_timeout/rc" value="0.1"/>
+    <param name="msg_timeout/cmd" value="0.1"/>
+    <param name="msg_timeout/odom" value="0.1"/>
+    <param name="msg_timeout/imu" value="0.1"/>
+    <param name="msg_timeout/image_target" value="0.5"/>
+  </node>
+  -->
+
+  <!-- 可选：启动MAVROS (如果需要) -->
+  <!-- 取消注释下面的行来启动MAVROS -->
+  <!--
+  <include file="$(find mavros)/launch/px4.launch">
+    <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557"/>
+    <arg name="gcs_url" value=""/>
+    <arg name="tgt_system" value="1"/>
+    <arg name="tgt_component" value="1"/>
+  </include>
+  -->
+
+</launch>

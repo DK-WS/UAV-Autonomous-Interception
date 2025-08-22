@@ -1,0 +1,468 @@
+#include "drone_control_rviz_plugin/drone_control_panel.h"
+#include <pluginlib/class_list_macros.h>
+
+namespace drone_control_rviz_plugin
+{
+
+DroneControlPanel::DroneControlPanel(QWidget* parent)
+    : rviz::Panel(parent)
+    , is_connected_(false)
+    , is_armed_(false)
+    , is_flying_(false)
+    , is_intercepting_(false)
+    , target_detected_(false)
+    , current_altitude_(0.0)
+    , target_height_(0.0)
+    , battery_voltage_(0.0)
+    , takeoff_height_(2.0)
+    , selected_flight_mode_("AUTO_HOVER")
+{
+    initializeUI();
+    initializeROS();
+    setupConnections();
+}
+
+DroneControlPanel::~DroneControlPanel()
+{
+    if (status_timer_)
+        status_timer_->stop();
+}
+
+void DroneControlPanel::initializeUI()
+{
+    main_layout_ = new QVBoxLayout;
+    
+    // 飞行控制组
+    flight_control_group_ = new QGroupBox("飞行控制");
+    QGridLayout* flight_layout = new QGridLayout;
+    
+    takeoff_button_ = new QPushButton("一键起飞");
+    land_button_ = new QPushButton("安全着陆");
+    emergency_stop_button_ = new QPushButton("紧急停止");
+    arm_button_ = new QPushButton("解锁");
+    disarm_button_ = new QPushButton("上锁");
+    set_home_button_ = new QPushButton("设置起始点");
+    return_home_button_ = new QPushButton("返回起始点");
+    
+    // 设置按钮样式
+    takeoff_button_->setStyleSheet("QPushButton { background-color: #4CAF50; color: white; font-weight: bold; padding: 8px; }");
+    land_button_->setStyleSheet("QPushButton { background-color: #2196F3; color: white; font-weight: bold; padding: 8px; }");
+    emergency_stop_button_->setStyleSheet("QPushButton { background-color: #f44336; color: white; font-weight: bold; padding: 8px; }");
+    
+    flight_layout->addWidget(takeoff_button_, 0, 0);
+    flight_layout->addWidget(land_button_, 0, 1);
+    flight_layout->addWidget(emergency_stop_button_, 0, 2);
+    flight_layout->addWidget(arm_button_, 1, 0);
+    flight_layout->addWidget(disarm_button_, 1, 1);
+    flight_layout->addWidget(set_home_button_, 2, 0);
+    flight_layout->addWidget(return_home_button_, 2, 1);
+    
+    flight_control_group_->setLayout(flight_layout);
+    
+    // 拦截控制组
+    intercept_control_group_ = new QGroupBox("拦截控制");
+    QHBoxLayout* intercept_layout = new QHBoxLayout;
+    
+    start_intercept_button_ = new QPushButton("开始拦截");
+    stop_intercept_button_ = new QPushButton("停止拦截");
+    
+    start_intercept_button_->setStyleSheet("QPushButton { background-color: #FF9800; color: white; font-weight: bold; padding: 8px; }");
+    stop_intercept_button_->setStyleSheet("QPushButton { background-color: #9E9E9E; color: white; font-weight: bold; padding: 8px; }");
+    
+    intercept_layout->addWidget(start_intercept_button_);
+    intercept_layout->addWidget(stop_intercept_button_);
+    intercept_control_group_->setLayout(intercept_layout);
+    
+    // 参数设置组
+    parameters_group_ = new QGroupBox("参数设置");
+    QGridLayout* param_layout = new QGridLayout;
+    
+    param_layout->addWidget(new QLabel("起飞高度 (m):"), 0, 0);
+    takeoff_height_spinbox_ = new QDoubleSpinBox;
+    takeoff_height_spinbox_->setRange(0.5, 10.0);
+    takeoff_height_spinbox_->setSingleStep(0.1);
+    takeoff_height_spinbox_->setValue(2.0);
+    takeoff_height_spinbox_->setDecimals(1);
+    param_layout->addWidget(takeoff_height_spinbox_, 0, 1);
+    
+    param_layout->addWidget(new QLabel("飞行模式:"), 1, 0);
+    flight_mode_combo_ = new QComboBox;
+    flight_mode_combo_->addItems({"AUTO_HOVER", "VISUAL_SERVO", "CMD_CTRL"});
+    param_layout->addWidget(flight_mode_combo_, 1, 1);
+    
+    parameters_group_->setLayout(param_layout);
+    
+    // 状态显示组
+    status_group_ = new QGroupBox("系统状态");
+    QGridLayout* status_layout = new QGridLayout;
+    
+    status_layout->addWidget(new QLabel("连接状态:"), 0, 0);
+    connection_status_label_ = new QLabel("未连接");
+    setStatusColor(connection_status_label_, "red");
+    status_layout->addWidget(connection_status_label_, 0, 1);
+    
+    status_layout->addWidget(new QLabel("飞行模式:"), 1, 0);
+    flight_mode_label_ = new QLabel("MANUAL");
+    status_layout->addWidget(flight_mode_label_, 1, 1);
+    
+    status_layout->addWidget(new QLabel("解锁状态:"), 2, 0);
+    armed_status_label_ = new QLabel("上锁");
+    setStatusColor(armed_status_label_, "red");
+    status_layout->addWidget(armed_status_label_, 2, 1);
+    
+    status_layout->addWidget(new QLabel("当前高度:"), 3, 0);
+    altitude_label_ = new QLabel("0.0 m");
+    status_layout->addWidget(altitude_label_, 3, 1);
+    
+    status_layout->addWidget(new QLabel("电池电压:"), 4, 0);
+    battery_label_ = new QLabel("-- V");
+    status_layout->addWidget(battery_label_, 4, 1);
+    
+    status_layout->addWidget(new QLabel("目标检测:"), 5, 0);
+    target_detected_label_ = new QLabel("未检测到");
+    setStatusColor(target_detected_label_, "gray");
+    status_layout->addWidget(target_detected_label_, 5, 1);
+    
+    status_layout->addWidget(new QLabel("目标位置:"), 6, 0);
+    target_position_label_ = new QLabel("--");
+    status_layout->addWidget(target_position_label_, 6, 1);
+    
+    status_layout->addWidget(new QLabel("起飞进度:"), 7, 0);
+    takeoff_progress_ = new QProgressBar;
+    takeoff_progress_->setRange(0, 100);
+    takeoff_progress_->setValue(0);
+    status_layout->addWidget(takeoff_progress_, 7, 1);
+    
+    status_group_->setLayout(status_layout);
+    
+    // 日志显示组
+    log_group_ = new QGroupBox("系统日志");
+    QVBoxLayout* log_layout = new QVBoxLayout;
+    
+    log_text_ = new QTextEdit;
+    log_text_->setMaximumHeight(150);
+    log_text_->setReadOnly(true);
+    log_layout->addWidget(log_text_);
+    
+    log_group_->setLayout(log_layout);
+    
+    // 添加所有组到主布局
+    main_layout_->addWidget(flight_control_group_);
+    main_layout_->addWidget(intercept_control_group_);
+    main_layout_->addWidget(parameters_group_);
+    main_layout_->addWidget(status_group_);
+    main_layout_->addWidget(log_group_);
+    
+    setLayout(main_layout_);
+    
+    updateButtonStates();
+}
+
+void DroneControlPanel::initializeROS()
+{
+    // 订阅者
+    drone_state_sub_ = nh_.subscribe("/mavros/state", 10, 
+        &DroneControlPanel::droneStateCallback, this);
+    drone_odom_sub_ = nh_.subscribe("/mavros/local_position/odom", 10, 
+        &DroneControlPanel::droneOdomCallback, this);
+    target_detection_sub_ = nh_.subscribe("/cv_hsv/Image_center_kalman", 10, 
+        &DroneControlPanel::targetDetectionCallback, this);
+    
+    // 发布者
+    takeoff_land_pub_ = nh_.advertise<quadrotor_msgs::TakeoffLand>("/px4ctrl/takeoff_land", 10);
+    fly_trigger_pub_ = nh_.advertise<std_msgs::Bool>("/px4ctrl/fly_trigger", 10);
+    emergency_stop_pub_ = nh_.advertise<std_msgs::Bool>("/px4ctrl/emergency_stop", 10);
+    
+    // 状态更新定时器
+    status_timer_ = new QTimer(this);
+    connect(status_timer_, &QTimer::timeout, this, &DroneControlPanel::updateStatus);
+    status_timer_->start(100); // 10Hz更新
+    
+    logMessage("ROS节点初始化完成");
+}
+
+void DroneControlPanel::setupConnections()
+{
+    // 按钮连接
+    connect(takeoff_button_, &QPushButton::clicked, this, &DroneControlPanel::onTakeoffClicked);
+    connect(land_button_, &QPushButton::clicked, this, &DroneControlPanel::onLandClicked);
+    connect(start_intercept_button_, &QPushButton::clicked, this, &DroneControlPanel::onStartInterceptClicked);
+    connect(stop_intercept_button_, &QPushButton::clicked, this, &DroneControlPanel::onStopInterceptClicked);
+    connect(emergency_stop_button_, &QPushButton::clicked, this, &DroneControlPanel::onEmergencyStopClicked);
+    connect(arm_button_, &QPushButton::clicked, this, &DroneControlPanel::onArmClicked);
+    connect(disarm_button_, &QPushButton::clicked, this, &DroneControlPanel::onDisarmClicked);
+    connect(set_home_button_, &QPushButton::clicked, this, &DroneControlPanel::onSetHomeClicked);
+    connect(return_home_button_, &QPushButton::clicked, this, &DroneControlPanel::onReturnHomeClicked);
+    
+    // 参数连接
+    connect(takeoff_height_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onTakeoffHeightChanged);
+    connect(flight_mode_combo_, QOverload<const QString&>::of(&QComboBox::currentTextChanged),
+            this, &DroneControlPanel::onModeChanged);
+}
+
+// 按钮回调函数实现
+void DroneControlPanel::onTakeoffClicked()
+{
+    if (!is_connected_) {
+        logMessage("错误: 无人机未连接!");
+        return;
+    }
+    
+    takeoff_height_ = takeoff_height_spinbox_->value();
+    publishTakeoffLand(true);
+    logMessage(QString("开始起飞到高度: %1m").arg(takeoff_height_));
+}
+
+void DroneControlPanel::onLandClicked()
+{
+    if (!is_flying_) {
+        logMessage("无人机未在飞行状态");
+        return;
+    }
+    
+    publishTakeoffLand(false);
+    logMessage("开始着陆");
+}
+
+void DroneControlPanel::onStartInterceptClicked()
+{
+    if (!is_flying_) {
+        logMessage("错误: 请先起飞!");
+        return;
+    }
+    
+    if (!target_detected_) {
+        logMessage("警告: 未检测到目标，但仍然启动拦截模式");
+    }
+    
+    publishFlyTrigger(true);
+    is_intercepting_ = true;
+    logMessage("开始拦截模式");
+    updateButtonStates();
+}
+
+void DroneControlPanel::onStopInterceptClicked()
+{
+    publishFlyTrigger(false);
+    is_intercepting_ = false;
+    logMessage("停止拦截模式");
+    updateButtonStates();
+}
+
+void DroneControlPanel::onEmergencyStopClicked()
+{
+    std_msgs::Bool emergency_msg;
+    emergency_msg.data = true;
+    emergency_stop_pub_.publish(emergency_msg);
+    
+    is_intercepting_ = false;
+    logMessage("紧急停止已触发!");
+    updateButtonStates();
+}
+
+void DroneControlPanel::onArmClicked()
+{
+    // 这里应该发布解锁命令到适当的topic
+    logMessage("发送解锁命令");
+}
+
+void DroneControlPanel::onDisarmClicked()
+{
+    // 这里应该发布上锁命令到适当的topic
+    logMessage("发送上锁命令");
+}
+
+void DroneControlPanel::onSetHomeClicked()
+{
+    home_position_ = current_position_;
+    logMessage(QString("设置起始点: (%.2f, %.2f, %.2f)")
+        .arg(home_position_.position.x)
+        .arg(home_position_.position.y)
+        .arg(home_position_.position.z));
+}
+
+void DroneControlPanel::onReturnHomeClicked()
+{
+    // 发布返回起始点命令
+    logMessage("返回起始点");
+}
+
+void DroneControlPanel::onTakeoffHeightChanged(double height)
+{
+    takeoff_height_ = height;
+    logMessage(QString("起飞高度设置为: %1m").arg(height));
+}
+
+void DroneControlPanel::onModeChanged(const QString& mode)
+{
+    selected_flight_mode_ = mode;
+    logMessage(QString("飞行模式设置为: %1").arg(mode));
+}
+
+// ROS回调函数
+void DroneControlPanel::droneStateCallback(const mavros_msgs::State::ConstPtr& msg)
+{
+    is_connected_ = msg->connected;
+    is_armed_ = msg->armed;
+    current_flight_mode_ = QString::fromStdString(msg->mode);
+    
+    updateButtonStates();
+}
+
+void DroneControlPanel::droneOdomCallback(const nav_msgs::Odometry::ConstPtr& msg)
+{
+    current_position_.position = msg->pose.pose.position;
+    current_position_.orientation = msg->pose.pose.orientation;
+    current_altitude_ = msg->pose.pose.position.z;
+    
+    // 判断是否在飞行
+    is_flying_ = (current_altitude_ > 0.2); // 高于20cm认为在飞行
+}
+
+void DroneControlPanel::targetDetectionCallback(const geometry_msgs::Pose::ConstPtr& msg)
+{
+    target_detected_ = true;
+    target_position_ = *msg;
+    
+    // 目标检测超时重置 (这里简化处理)
+    static ros::Time last_detection_time = ros::Time::now();
+    last_detection_time = ros::Time::now();
+}
+
+// 辅助函数
+void DroneControlPanel::updateButtonStates()
+{
+    // 根据当前状态更新按钮可用性
+    takeoff_button_->setEnabled(is_connected_ && !is_flying_);
+    land_button_->setEnabled(is_flying_);
+    start_intercept_button_->setEnabled(is_flying_ && !is_intercepting_);
+    stop_intercept_button_->setEnabled(is_intercepting_);
+    arm_button_->setEnabled(is_connected_ && !is_armed_);
+    disarm_button_->setEnabled(is_connected_ && is_armed_);
+}
+
+void DroneControlPanel::publishTakeoffLand(bool takeoff)
+{
+    quadrotor_msgs::TakeoffLand msg;
+    msg.header.stamp = ros::Time::now();
+    
+    if (takeoff) {
+        msg.takeoff_land_cmd = quadrotor_msgs::TakeoffLand::TAKEOFF;
+        msg.height = takeoff_height_;
+    } else {
+        msg.takeoff_land_cmd = quadrotor_msgs::TakeoffLand::LAND;
+    }
+    
+    takeoff_land_pub_.publish(msg);
+}
+
+void DroneControlPanel::publishFlyTrigger(bool trigger)
+{
+    std_msgs::Bool msg;
+    msg.data = trigger;
+    fly_trigger_pub_.publish(msg);
+}
+
+void DroneControlPanel::updateStatus()
+{
+    // 更新状态标签
+    connection_status_label_->setText(is_connected_ ? "已连接" : "未连接");
+    setStatusColor(connection_status_label_, is_connected_ ? "green" : "red");
+    
+    flight_mode_label_->setText(current_flight_mode_);
+    
+    armed_status_label_->setText(is_armed_ ? "已解锁" : "已上锁");
+    setStatusColor(armed_status_label_, is_armed_ ? "green" : "red");
+    
+    altitude_label_->setText(QString("%1 m").arg(current_altitude_, 0, 'f', 2));
+    
+    target_detected_label_->setText(target_detected_ ? "已检测到" : "未检测到");
+    setStatusColor(target_detected_label_, target_detected_ ? "green" : "gray");
+    
+    if (target_detected_) {
+        target_position_label_->setText(QString("(%.2f, %.2f, %.2f)")
+            .arg(target_position_.position.x)
+            .arg(target_position_.position.y)
+            .arg(target_position_.position.z));
+    } else {
+        target_position_label_->setText("--");
+    }
+    
+    // 更新起飞进度
+    if (is_flying_) {
+        double progress = (current_altitude_ / takeoff_height_) * 100.0;
+        takeoff_progress_->setValue(qMin(100, (int)progress));
+    } else {
+        takeoff_progress_->setValue(0);
+    }
+    
+    // 检查目标检测超时
+    static ros::Time last_check = ros::Time::now();
+    if ((ros::Time::now() - last_check).toSec() > 1.0) {
+        target_detected_ = false;
+        last_check = ros::Time::now();
+    }
+}
+
+void DroneControlPanel::setStatusColor(QLabel* label, const QString& color)
+{
+    label->setStyleSheet(QString("QLabel { color: %1; font-weight: bold; }").arg(color));
+}
+
+void DroneControlPanel::logMessage(const QString& message)
+{
+    QString timestamp = QTime::currentTime().toString("hh:mm:ss");
+    QString formatted_message = QString("[%1] %2").arg(timestamp).arg(message);
+    
+    log_text_->append(formatted_message);
+    
+    // 限制日志行数
+    if (log_text_->document()->blockCount() > 100) {
+        QTextCursor cursor = log_text_->textCursor();
+        cursor.movePosition(QTextCursor::Start);
+        cursor.select(QTextCursor::BlockUnderCursor);
+        cursor.removeSelectedText();
+    }
+    
+    // 滚动到底部
+    log_text_->moveCursor(QTextCursor::End);
+    
+    // 同时输出到ROS日志
+    ROS_INFO_STREAM("[DroneControlPanel] " << message.toStdString());
+}
+
+void DroneControlPanel::load(const rviz::Config& config)
+{
+    rviz::Panel::load(config);
+    
+    float takeoff_height;
+    if (config.mapGetFloat("takeoff_height", &takeoff_height)) {
+        takeoff_height_spinbox_->setValue(takeoff_height);
+    }
+    
+    QString mode;
+    if (config.mapGetString("flight_mode", &mode)) {
+        int index = flight_mode_combo_->findText(mode);
+        if (index >= 0) {
+            flight_mode_combo_->setCurrentIndex(index);
+        }
+    }
+}
+
+void DroneControlPanel::save(rviz::Config config) const
+{
+    rviz::Panel::save(config);
+    config.mapSetValue("takeoff_height", takeoff_height_spinbox_->value());
+    config.mapSetValue("flight_mode", flight_mode_combo_->currentText());
+}
+
+void DroneControlPanel::onTopicChanged()
+{
+    // 处理topic变化
+}
+
+} // namespace drone_control_rviz_plugin
+
+// 注册插件
+PLUGINLIB_EXPORT_CLASS(drone_control_rviz_plugin::DroneControlPanel, rviz::Panel)

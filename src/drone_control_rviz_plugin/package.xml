@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>drone_control_rviz_plugin</name>
+  <version>1.0.0</version>
+  <description>RViz插件用于无人机自主起飞和拦截控制</description>
+  
+  <maintainer email="your.email@example.com">Your Name</maintainer>
+  <license>MIT</license>
+  
+  <url type="website">http://github.com/your_username/drone_control_rviz_plugin</url>
+  <url type="bugtracker">http://github.com/your_username/drone_control_rviz_plugin/issues</url>
+  <url type="repository">http://github.com/your_username/drone_control_rviz_plugin</url>
+  
+  <author email="your.email@example.com">Your Name</author>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- Build dependencies -->
+  <build_depend>roscpp</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>nav_msgs</build_depend>
+  <build_depend>mavros_msgs</build_depend>
+  <build_depend>sensor_msgs</build_depend>          <!-- 添加 -->
+  <build_depend>cv_bridge</build_depend>            <!-- 添加 -->
+  <build_depend>image_transport</build_depend>      <!-- 添加 -->
+  <build_depend>rviz</build_depend>
+  <build_depend>pluginlib</build_depend>
+  <build_depend>quadrotor_msgs</build_depend>
+  <build_depend>qtbase5-dev</build_depend>
+  <build_depend>libopencv-dev</build_depend>        <!-- 添加 -->
+
+  <!-- Build export dependencies -->
+  <build_export_depend>roscpp</build_export_depend>
+  <build_export_depend>rospy</build_export_depend>
+  <build_export_depend>std_msgs</build_export_depend>
+  <build_export_depend>geometry_msgs</build_export_depend>
+  <build_export_depend>nav_msgs</build_export_depend>
+  <build_export_depend>mavros_msgs</build_export_depend>
+  <build_export_depend>sensor_msgs</build_export_depend>          <!-- 添加 -->
+  <build_export_depend>cv_bridge</build_export_depend>            <!-- 添加 -->
+  <build_export_depend>image_transport</build_export_depend>      <!-- 添加 -->
+  <build_export_depend>rviz</build_export_depend>
+  <build_export_depend>pluginlib</build_export_depend>
+  <build_export_depend>quadrotor_msgs</build_export_depend>
+  <build_export_depend>libopencv-dev</build_export_depend>        <!-- 添加 -->
+
+  <!-- Runtime dependencies -->
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>mavros_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>            <!-- 添加 -->
+  <exec_depend>cv_bridge</exec_depend>              <!-- 添加 -->
+  <exec_depend>image_transport</exec_depend>        <!-- 添加 -->
+  <exec_depend>rviz</exec_depend>
+  <exec_depend>pluginlib</exec_depend>
+  <exec_depend>quadrotor_msgs</exec_depend>
+  <exec_depend>libqt5-core</exec_depend>
+  <exec_depend>libqt5-gui</exec_depend>
+  <exec_depend>libqt5-widgets</exec_depend>
+  <exec_depend>libopencv-dev</exec_depend>          <!-- 添加 -->
+
+  <export>
+    <rviz plugin="${prefix}/plugin.xml"/>
+  </export
+  >
+</package>

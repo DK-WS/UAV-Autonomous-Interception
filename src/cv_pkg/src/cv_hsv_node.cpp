@@ -19,9 +19,9 @@ using namespace std;
 
 // 红色小球：H:0~35 S:224~255 V:54~65
 static int iLowH = 0;
-static int iHighH = 35;
+static int iHighH = 179;
 
-static int iLowS = 75;
+static int iLowS = 43;
 static int iHighS = 255;
 
 static int iLowV = 0;
@@ -127,8 +127,9 @@ void Cam_RGB_Callback(const sensor_msgs::Image msg)
         printf("目标消失。。。。。。。。\n");
         detect_flag = false;
     }
+
     imshow("RGB", imgOriginal);
-    imshow("HSV", imgHSV);
+    // imshow("HSV", imgHSV);
     imshow("Result", imgThresholded);
     cv::waitKey(5);
 }
@@ -208,10 +209,16 @@ int main(int argc, char **argv)
 
     createTrackbar("LowV", "Threshold", &iLowV, 255);
     createTrackbar("HighV ", "Threshold", &iHighV, 255);
+    namedWindow("RGB", WINDOW_NORMAL);
+    resizeWindow("RGB", 640, 480); // 将"HSV"窗口调整为 640x480 像素
 
-    namedWindow("RGB");
-    namedWindow("HSV");
-    namedWindow("Result");
+    // namedWindow("HSV", WINDOW_NORMAL);
+    // resizeWindow("HSV", 640, 480); // 将"HSV"窗口调整为 640x480 像素
+
+    namedWindow("Result", WINDOW_NORMAL);
+    resizeWindow("Result", 640, 480); // 将"Result"窗口调整为 640x480 像素42a66cfb0eb845a3ab5036ca9cb0606e
+
+
 
     ros::Rate loop_rate(50);
     while (ros::ok())
@@ -239,7 +246,6 @@ int main(int argc, char **argv)
         pose_measure.position.z = cam_depth;
         pose_measure.orientation.x = (centerxx - cx);
         pose_measure.orientation.y = (centeryy - cy);
-
 
         // geometry_msgs::Point Pixel_orin;
         // Pixel_orin.x = centerxx ;

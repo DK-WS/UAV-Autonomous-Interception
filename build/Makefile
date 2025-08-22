@@ -2469,6 +2469,32 @@ decomp_rviz_plugins_autogen/fast:
 .PHONY : decomp_rviz_plugins_autogen/fast
 
 #=============================================================================
+# Target rules for targets named drone_control_rviz_plugin
+
+# Build rule for target.
+drone_control_rviz_plugin: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 drone_control_rviz_plugin
+.PHONY : drone_control_rviz_plugin
+
+# fast build rule for target.
+drone_control_rviz_plugin/fast:
+	$(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build
+.PHONY : drone_control_rviz_plugin/fast
+
+#=============================================================================
+# Target rules for targets named drone_control_rviz_plugin_autogen
+
+# Build rule for target.
+drone_control_rviz_plugin_autogen: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 drone_control_rviz_plugin_autogen
+.PHONY : drone_control_rviz_plugin_autogen
+
+# fast build rule for target.
+drone_control_rviz_plugin_autogen/fast:
+	$(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin_autogen.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin_autogen.dir/build
+.PHONY : drone_control_rviz_plugin_autogen/fast
+
+#=============================================================================
 # Target rules for targets named drone_rviz_plugin
 
 # Build rule for target.
@@ -2697,6 +2723,8 @@ help:
 	@echo "... std_srvs_generate_messages_nodejs"
 	@echo "... std_srvs_generate_messages_py"
 	@echo "... decomp_rviz_plugins_autogen"
+	@echo "... drone_control_rviz_plugin"
+	@echo "... drone_control_rviz_plugin_autogen"
 	@echo "... drone_rviz_plugin"
 	@echo "... drone_rviz_plugin_autogen"
 	@echo "... rviz_plugins"
