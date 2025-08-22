@@ -97,7 +97,7 @@
 	"MOC_RELAXED_MODE" : false,
 	"MOC_SKIP" : [],
 	"MULTI_CONFIG" : false,
-	"PARALLEL" : 24,
+	"PARALLEL" : 16,
 	"PARSE_CACHE_FILE" : "/home/tj/drone_ws/build/utils/DecompROS/decomp_ros_utils/CMakeFiles/decomp_rviz_plugins_autogen.dir/ParseCache.txt",
 	"QT_MOC_EXECUTABLE" : "/usr/lib/qt5/bin/moc",
 	"QT_UIC_EXECUTABLE" : "",

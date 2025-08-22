@@ -1,0 +1,9 @@
+<library path="lib/libdrone_control_rviz_plugin">
+  <class name="drone_control_rviz_plugin/DroneControlPanel"
+         type="drone_control_rviz_plugin::DroneControlPanel"
+         base_class_type="rviz::Panel">
+    <description>
+      UAV0 Intercept Control Panel with simplified state machine
+    </description>
+  </class>
+</library>

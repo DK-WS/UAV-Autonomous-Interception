@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /home/tj/drone_ws/build
 include utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_ImageTarget.dir/progress.make
 
 utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_ImageTarget:
-	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py quadrotor_msgs /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/ImageTarget.msg std_msgs/Header:geometry_msgs/Point
+	cd /home/tj/drone_ws/build/utils/quadrotor_msgs && ../../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py quadrotor_msgs /home/tj/drone_ws/src/utils/quadrotor_msgs/msg/ImageTarget.msg geometry_msgs/Point:std_msgs/Header
 
 _quadrotor_msgs_generate_messages_check_deps_ImageTarget: utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_ImageTarget
 _quadrotor_msgs_generate_messages_check_deps_ImageTarget: utils/quadrotor_msgs/CMakeFiles/_quadrotor_msgs_generate_messages_check_deps_ImageTarget.dir/build.make

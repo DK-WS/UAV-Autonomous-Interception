@@ -5,7 +5,14 @@
 	"CMAKE_CURRENT_SOURCE_DIR" : "/home/tj/drone_ws/src/drone_control_rviz_plugin",
 	"CMAKE_EXECUTABLE" : "/usr/bin/cmake",
 	"CMAKE_SOURCE_DIR" : "/home/tj/drone_ws/src",
-	"HEADERS" : [],
+	"HEADERS" : 
+	[
+		[
+			"/home/tj/drone_ws/src/drone_control_rviz_plugin/include/drone_control_rviz_plugin/drone_control_panel.h",
+			"Mu",
+			"SC35XXPBLP/moc_drone_control_panel.cpp"
+		]
+	],
 	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
 	"INCLUDE_DIR" : "/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/include",
 	"MOC_COMPILATION_FILE" : "/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/mocs_compilation.cpp",
@@ -38,7 +45,6 @@
 		"/usr/include/eigen3",
 		"/usr/include/OGRE/Overlay",
 		"/usr/include/OGRE",
-		"/usr/include/opencv4",
 		"/usr/include/x86_64-linux-gnu/qt5",
 		"/usr/include/x86_64-linux-gnu/qt5/QtCore",
 		"/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++",
@@ -65,12 +71,9 @@
 	],
 	"MOC_PREDEFS_FILE" : "/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/moc_predefs.h",
 	"MOC_RELAXED_MODE" : false,
-	"MOC_SKIP" : 
-	[
-		"/home/tj/drone_ws/src/drone_control_rviz_plugin/include/drone_control_rviz_plugin/drone_control_panel.h"
-	],
+	"MOC_SKIP" : [],
 	"MULTI_CONFIG" : false,
-	"PARALLEL" : 24,
+	"PARALLEL" : 16,
 	"PARSE_CACHE_FILE" : "/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin_autogen.dir/ParseCache.txt",
 	"QT_MOC_EXECUTABLE" : "/usr/lib/qt5/bin/moc",
 	"QT_UIC_EXECUTABLE" : "",

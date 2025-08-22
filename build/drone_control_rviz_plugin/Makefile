@@ -224,33 +224,6 @@ drone_control_rviz_plugin_autogen/mocs_compilation.cpp.s:
 	cd /home/tj/drone_ws/build && $(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.s
 .PHONY : drone_control_rviz_plugin_autogen/mocs_compilation.cpp.s
 
-include/drone_control_rviz_plugin/moc_drone_control_panel.o: include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.o
-
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.o
-
-# target to build an object file
-include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.o:
-	cd /home/tj/drone_ws/build && $(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.o
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.o
-
-include/drone_control_rviz_plugin/moc_drone_control_panel.i: include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.i
-
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.i
-
-# target to preprocess a source file
-include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.i:
-	cd /home/tj/drone_ws/build && $(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.i
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.i
-
-include/drone_control_rviz_plugin/moc_drone_control_panel.s: include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.s
-
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.s
-
-# target to generate assembly for a file
-include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.s:
-	cd /home/tj/drone_ws/build && $(MAKE) -f drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/build.make drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.s
-.PHONY : include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.s
-
 src/drone_control_panel.o: src/drone_control_panel.cpp.o
 
 .PHONY : src/drone_control_panel.o
@@ -296,9 +269,6 @@ help:
 	@echo "... drone_control_rviz_plugin_autogen/mocs_compilation.o"
 	@echo "... drone_control_rviz_plugin_autogen/mocs_compilation.i"
 	@echo "... drone_control_rviz_plugin_autogen/mocs_compilation.s"
-	@echo "... include/drone_control_rviz_plugin/moc_drone_control_panel.o"
-	@echo "... include/drone_control_rviz_plugin/moc_drone_control_panel.i"
-	@echo "... include/drone_control_rviz_plugin/moc_drone_control_panel.s"
 	@echo "... src/drone_control_panel.o"
 	@echo "... src/drone_control_panel.i"
 	@echo "... src/drone_control_panel.s"

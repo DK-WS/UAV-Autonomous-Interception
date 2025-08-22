@@ -5,7 +5,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
   "/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/mocs_compilation.cpp" "/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o"
-  "/home/tj/drone_ws/build/drone_control_rviz_plugin/include/drone_control_rviz_plugin/moc_drone_control_panel.cpp" "/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/include/drone_control_rviz_plugin/moc_drone_control_panel.cpp.o"
   "/home/tj/drone_ws/src/drone_control_rviz_plugin/src/drone_control_panel.cpp" "/home/tj/drone_ws/build/drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
@@ -34,7 +33,6 @@ set(CMAKE_CXX_TARGET_INCLUDE_PATH
   "/usr/include/eigen3"
   "/usr/include/OGRE/Overlay"
   "/usr/include/OGRE"
-  "/usr/include/opencv4"
   "/usr/include/x86_64-linux-gnu/qt5"
   "/usr/include/x86_64-linux-gnu/qt5/QtCore"
   "/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++"
