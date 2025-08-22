@@ -1,0 +1,18 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/tj/drone_ws/src/utils/pose_utils/include/pose_utils.h
+iostream
+-
+armadillo
+/home/tj/drone_ws/src/utils/pose_utils/include/armadillo
+
+/home/tj/drone_ws/src/utils/pose_utils/src/pose_utils.cpp
+pose_utils.h
+/home/tj/drone_ws/src/utils/pose_utils/src/pose_utils.h
+

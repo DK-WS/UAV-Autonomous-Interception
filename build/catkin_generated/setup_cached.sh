@@ -8,3 +8,4 @@
 
 # modified environment variables
 export PWD='/home/tj/drone_ws/build'
+export PYTHONPATH="/home/tj/drone_ws/devel/lib/python3/dist-packages:$PYTHONPATH"
