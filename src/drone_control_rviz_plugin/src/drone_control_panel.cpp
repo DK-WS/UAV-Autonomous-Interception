@@ -17,6 +17,14 @@ DroneControlPanel::DroneControlPanel(QWidget* parent)
     , current_altitude_(0.0)
     , target_hover_yaw_(0.0)
     , debug_counter_(0)
+    // 初始化拦截控制参数
+    , kp_xy_(0.002)
+    , kp_z_(0.5)
+    , kp_yaw_(0.01)
+    , target_distance_(0.5)
+    , max_velocity_(2.0)
+    , position_velocity_(1.0)
+    , pixel_dead_zone_(10.0)
 {
     initializeUI();
     initializeROS();
@@ -95,6 +103,11 @@ void DroneControlPanel::initializeUI()
     visual_layout->addWidget(new QLabel("目标深度:"), 3, 0);
     visual_depth_label_ = new QLabel("--");
     visual_layout->addWidget(visual_depth_label_, 3, 1);
+    
+    visual_layout->addWidget(new QLabel("控制方法:"), 4, 0);
+    control_method_label_ = new QLabel("--");
+    control_method_label_->setStyleSheet("QLabel { color: green; font-weight: bold; }");
+    visual_layout->addWidget(control_method_label_, 4, 1);
     
     visual_info_group_->setLayout(visual_layout);
     
@@ -181,7 +194,76 @@ void DroneControlPanel::initializeUI()
     
     params_group_->setLayout(params_layout);
     
-    // 5. 日志显示组
+    // 5. 拦截控制参数组
+    intercept_params_group_ = new QGroupBox("拦截控制参数");
+    QGridLayout* intercept_params_layout = new QGridLayout;
+    
+    // 横向比例系数
+    intercept_params_layout->addWidget(new QLabel("横向Kp:"), 0, 0);
+    kp_xy_spinbox_ = new QDoubleSpinBox;
+    kp_xy_spinbox_->setRange(0.0001, 0.1);
+    kp_xy_spinbox_->setSingleStep(0.0001);
+    kp_xy_spinbox_->setValue(0.002);
+    kp_xy_spinbox_->setDecimals(4);
+    intercept_params_layout->addWidget(kp_xy_spinbox_, 0, 1);
+    
+    // 深度比例系数
+    intercept_params_layout->addWidget(new QLabel("深度Kp:"), 1, 0);
+    kp_z_spinbox_ = new QDoubleSpinBox;
+    kp_z_spinbox_->setRange(0.01, 5.0);
+    kp_z_spinbox_->setSingleStep(0.01);
+    kp_z_spinbox_->setValue(0.5);
+    kp_z_spinbox_->setDecimals(2);
+    intercept_params_layout->addWidget(kp_z_spinbox_, 1, 1);
+    
+    // 偏航比例系数
+    intercept_params_layout->addWidget(new QLabel("偏航Kp:"), 2, 0);
+    kp_yaw_spinbox_ = new QDoubleSpinBox;
+    kp_yaw_spinbox_->setRange(0.001, 0.1);
+    kp_yaw_spinbox_->setSingleStep(0.001);
+    kp_yaw_spinbox_->setValue(0.01);
+    kp_yaw_spinbox_->setDecimals(3);
+    intercept_params_layout->addWidget(kp_yaw_spinbox_, 2, 1);
+    
+    // 期望跟踪距离
+    intercept_params_layout->addWidget(new QLabel("跟踪距离 (m):"), 3, 0);
+    target_distance_spinbox_ = new QDoubleSpinBox;
+    target_distance_spinbox_->setRange(0.1, 5.0);
+    target_distance_spinbox_->setSingleStep(0.1);
+    target_distance_spinbox_->setValue(0.5);
+    target_distance_spinbox_->setDecimals(1);
+    intercept_params_layout->addWidget(target_distance_spinbox_, 3, 1);
+    
+    // 最大速度限制
+    intercept_params_layout->addWidget(new QLabel("最大速度 (m/s):"), 4, 0);
+    max_velocity_spinbox_ = new QDoubleSpinBox;
+    max_velocity_spinbox_->setRange(0.1, 10.0);
+    max_velocity_spinbox_->setSingleStep(0.1);
+    max_velocity_spinbox_->setValue(2.0);
+    max_velocity_spinbox_->setDecimals(1);
+    intercept_params_layout->addWidget(max_velocity_spinbox_, 4, 1);
+    
+    // 位置控制速度
+    intercept_params_layout->addWidget(new QLabel("位置控制速度 (m/s):"), 5, 0);
+    position_velocity_spinbox_ = new QDoubleSpinBox;
+    position_velocity_spinbox_->setRange(0.1, 5.0);
+    position_velocity_spinbox_->setSingleStep(0.1);
+    position_velocity_spinbox_->setValue(1.0);
+    position_velocity_spinbox_->setDecimals(1);
+    intercept_params_layout->addWidget(position_velocity_spinbox_, 5, 1);
+    
+    // 像素死区
+    intercept_params_layout->addWidget(new QLabel("像素死区:"), 6, 0);
+    pixel_dead_zone_spinbox_ = new QDoubleSpinBox;
+    pixel_dead_zone_spinbox_->setRange(0.0, 100.0);
+    pixel_dead_zone_spinbox_->setSingleStep(1.0);
+    pixel_dead_zone_spinbox_->setValue(10.0);
+    pixel_dead_zone_spinbox_->setDecimals(0);
+    intercept_params_layout->addWidget(pixel_dead_zone_spinbox_, 6, 1);
+    
+    intercept_params_group_->setLayout(intercept_params_layout);
+    
+    // 6. 日志显示组
     log_group_ = new QGroupBox("系统日志");
     QVBoxLayout* log_layout = new QVBoxLayout;
     
@@ -206,6 +288,7 @@ void DroneControlPanel::initializeUI()
     main_layout_->addWidget(visual_info_group_);
     main_layout_->addWidget(control_group_);
     main_layout_->addWidget(params_group_);
+    main_layout_->addWidget(intercept_params_group_);
     main_layout_->addWidget(log_group_);
     
     setLayout(main_layout_);
@@ -267,7 +350,7 @@ void DroneControlPanel::setupConnections()
     connect(arm_button_, &QPushButton::clicked, this, &DroneControlPanel::onArmClicked);
     connect(disarm_button_, &QPushButton::clicked, this, &DroneControlPanel::onDisarmClicked);
     
-    // 参数连接
+    // 基础参数连接
     connect(takeoff_height_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &DroneControlPanel::onTakeoffHeightChanged);
     connect(hover_x_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
@@ -276,6 +359,22 @@ void DroneControlPanel::setupConnections()
             this, &DroneControlPanel::onHoverPositionYChanged);
     connect(hover_yaw_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &DroneControlPanel::onHoverYawChanged);
+    
+    // 拦截控制参数连接
+    connect(kp_xy_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onKpXyChanged);
+    connect(kp_z_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onKpZChanged);
+    connect(kp_yaw_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onKpYawChanged);
+    connect(target_distance_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onTargetDistanceChanged);
+    connect(max_velocity_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onMaxVelocityChanged);
+    connect(position_velocity_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onPositionVelocityChanged);
+    connect(pixel_dead_zone_spinbox_, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &DroneControlPanel::onPixelDeadZoneChanged);
 }
 
 // ==================== 状态机处理函数 ====================
@@ -368,7 +467,7 @@ void DroneControlPanel::handleInterceptMode()
         return;
     }
     
-    // 基于视觉的速度控制
+    // 基于视觉的拦截控制
     calculateVisualInterceptVelocity();
 }
 
@@ -492,37 +591,90 @@ void DroneControlPanel::sendVelocityTarget(double vx, double vy, double vz, doub
     uav0_velocity_pub_.publish(msg);
 }
 
-// 修改 calculateVisualInterceptVelocity 函数，处理无效depth的情况
+// 改进的视觉拦截控制逻辑
 void DroneControlPanel::calculateVisualInterceptVelocity()
 {
+    // 从界面获取最新的控制参数
+    double kp_xy = kp_xy_;
+    double kp_z = kp_z_;
+    double kp_yaw = kp_yaw_;
+    double target_distance = target_distance_;
+    double max_velocity = max_velocity_;
+    double position_velocity = position_velocity_;
+    double pixel_dead_zone = pixel_dead_zone_;
+    
     // 获取视觉检测数据
     double pixel_error_x = visual_kalman_pose_.orientation.x; // 像素偏差 x
     double pixel_error_y = visual_kalman_pose_.orientation.y; // 像素偏差 y
     double target_depth = visual_kalman_pose_.position.z;     // 目标深度
+    double relative_x = visual_kalman_pose_.position.x;       // 相对位置 x
+    double relative_y = visual_kalman_pose_.position.y;       // 相对位置 y
     
-    // 如果深度数据无效，使用默认深度或估算深度
-    if (!std::isfinite(target_depth) || target_depth <= 0.001) {
-        target_depth = 2.0; // 使用默认距离2米
-        logMessage("使用默认深度值: 2.0m");
+    // 初始化期望速度
+    double desired_vx = 0.0;
+    double desired_vy = 0.0; 
+    double desired_vz = 0.0;
+    double desired_yaw_rate = 0.0;
+    
+    QString control_method = "悬停";
+    
+    // 优先级1：使用相对位置向量控制（当位置数据有效时）
+    bool position_valid = std::isfinite(relative_x) && std::isfinite(relative_y) && std::isfinite(target_depth) &&
+                         (std::abs(relative_x) > 0.01 || std::abs(relative_y) > 0.01 || std::abs(target_depth) > 0.01);
+    
+    if (position_valid) {
+        control_method = "位置向量控制";
+        
+        // 计算相对位置的模长
+        double distance = std::sqrt(relative_x*relative_x + relative_y*relative_y + target_depth*target_depth);
+        
+        if (distance > 0.05) { // 避免除零
+            // 归一化方向向量
+            double norm_x = relative_x / distance;
+            double norm_y = relative_y / distance; 
+            double norm_z = target_depth / distance;
+            
+            // 计算期望速度（沿着相对位置向量方向）
+            desired_vx = norm_z * position_velocity;  // 前进方向
+            desired_vy = -norm_x * position_velocity*kp_xy; // 左右方向（注意坐标系）
+            desired_vz = -norm_y * position_velocity*kp_z; // 上下方向
+            
+            // // 距离控制：当距离接近目标距离时减速
+            // if (distance < target_distance + 1.0) {
+            //     double slow_factor = std::max(0.1, (distance - target_distance) / 1.0);
+            //     desired_vx *= slow_factor;
+            //     desired_vy *= slow_factor;
+            //     desired_vz *= slow_factor;
+            // }
+        }
     }
-    
-    // 控制参数
-    double kp_xy = 0.002;   // 横向比例系数
-    double kp_z = 0.5;      // 深度比例系数  
-    double kp_yaw = 0.01;   // 偏航比例系数
-    double target_distance = 0.5; // 期望跟踪距离
-    double max_velocity = 2.0;     // 最大速度限制
-    
-    // 计算期望速度
-    double desired_vx = 0.0; // 前后方向
-    double desired_vy = -pixel_error_x * kp_xy; // 左右方向（根据像素偏差）
-    double desired_vz = -pixel_error_y * kp_xy; // 上下方向（根据像素偏差）
-    double desired_yaw_rate = -pixel_error_x * kp_yaw; // 偏航角速度
-    
-    // 深度控制 - 保持目标距离
-    if (target_depth > 0.1) {
-        double depth_error = target_depth - target_distance;
-        desired_vx = depth_error * kp_z;
+    // // 优先级2：使用像素偏差控制（当没有位置数据但有像素数据时）
+    // else if (std::isfinite(pixel_error_x) && std::isfinite(pixel_error_y) &&
+    //         (std::abs(pixel_error_x) > pixel_dead_zone || std::abs(pixel_error_y) > pixel_dead_zone)) {
+        
+    //     control_method = "像素偏差控制";
+        
+    //     // 像素误差控制
+    //     desired_vy = -pixel_error_x * kp_xy; // 左右方向
+    //     desired_vz = -pixel_error_y * kp_xy; // 上下方向
+    //     desired_yaw_rate = -pixel_error_x * kp_yaw; // 偏航控制
+        
+    //     // 深度控制
+    //     if (std::isfinite(target_depth) && target_depth > 0.1) {
+    //         double depth_error = target_depth - target_distance;
+    //         desired_vx = depth_error * kp_z;
+    //     } else {
+    //         // 如果没有深度信息，缓慢前进
+    //         desired_vx = 0.2;
+    //     }
+    // }
+    // 优先级3：没有有效数据时保持悬停
+    else {
+        control_method = "保持悬停";
+        desired_vx = 0.0;
+        desired_vy = 0.0; 
+        desired_vz = 0.0;
+        desired_yaw_rate = 0.0;
     }
     
     // 速度限制
@@ -534,11 +686,24 @@ void DroneControlPanel::calculateVisualInterceptVelocity()
     // 发送速度命令
     sendVelocityTarget(desired_vx, desired_vy, desired_vz, desired_yaw_rate);
     
-    // 调试信息
+    // 更新控制方法显示
+    control_method_label_->setText(control_method);
+    
+    // 调试信息（修复格式字符串问题）
     if (debug_counter_++ % 10 == 0) { // 每500ms打印一次
-        logMessage(QString("拦截控制: 像素偏差(%1,%2) 深度%3m 速度(%.2f,%.2f,%.2f) 偏航率%.2f")
-            .arg(pixel_error_x).arg(pixel_error_y).arg(target_depth)
-            .arg(desired_vx).arg(desired_vy).arg(desired_vz).arg(desired_yaw_rate));
+        QString debug_msg = QString("拦截控制[%1]: 像素偏差(%2,%3) 深度%4m 相对位置(%5,%6,%7) 速度(%8,%9,%10) 偏航率%11")
+            .arg(control_method)
+            .arg(pixel_error_x, 0, 'f', 1)
+            .arg(pixel_error_y, 0, 'f', 1)
+            .arg(target_depth, 0, 'f', 2)
+            .arg(relative_x, 0, 'f', 2)
+            .arg(relative_y, 0, 'f', 2)
+            .arg(target_depth, 0, 'f', 2)
+            .arg(desired_vx, 0, 'f', 2)
+            .arg(desired_vy, 0, 'f', 2)
+            .arg(desired_vz, 0, 'f', 2)
+            .arg(desired_yaw_rate, 0, 'f', 2);
+        logMessage(debug_msg);
     }
 }
 
@@ -582,10 +747,10 @@ void DroneControlPanel::onTakeoffClicked()
     intercept_mode_ = HOVER_MODE;
     hover_target_set_ = true;
     
-    logMessage(QString("UAV0设置起飞目标点: (%.2f, %.2f, %.2f)")
-        .arg(target_hover_position_.x)
-        .arg(target_hover_position_.y) 
-        .arg(target_hover_position_.z));
+    logMessage(QString("UAV0设置起飞目标点: (%1, %2, %3)")
+        .arg(target_hover_position_.x, 0, 'f', 2)
+        .arg(target_hover_position_.y, 0, 'f', 2)
+        .arg(target_hover_position_.z, 0, 'f', 2));
     
     updateButtonStates();
 }
@@ -722,6 +887,49 @@ void DroneControlPanel::onHoverYawChanged(double yaw)
     }
 }
 
+// 新增拦截控制参数回调函数
+void DroneControlPanel::onKpXyChanged(double kp)
+{
+    kp_xy_ = kp;
+    logMessage(QString("横向Kp更新为: %1").arg(kp));
+}
+
+void DroneControlPanel::onKpZChanged(double kp)
+{
+    kp_z_ = kp;
+    logMessage(QString("深度Kp更新为: %1").arg(kp));
+}
+
+void DroneControlPanel::onKpYawChanged(double kp)
+{
+    kp_yaw_ = kp;
+    logMessage(QString("偏航Kp更新为: %1").arg(kp));
+}
+
+void DroneControlPanel::onTargetDistanceChanged(double distance)
+{
+    target_distance_ = distance;
+    logMessage(QString("跟踪距离更新为: %1m").arg(distance));
+}
+
+void DroneControlPanel::onMaxVelocityChanged(double velocity)
+{
+    max_velocity_ = velocity;
+    logMessage(QString("最大速度更新为: %1m/s").arg(velocity));
+}
+
+void DroneControlPanel::onPositionVelocityChanged(double velocity)
+{
+    position_velocity_ = velocity;
+    logMessage(QString("位置控制速度更新为: %1m/s").arg(velocity));
+}
+
+void DroneControlPanel::onPixelDeadZoneChanged(double zone)
+{
+    pixel_dead_zone_ = zone;
+    logMessage(QString("像素死区更新为: %1").arg(zone));
+}
+
 // ==================== ROS回调函数 ====================
 
 void DroneControlPanel::uav0StateCallback(const mavros_msgs::State::ConstPtr& msg)
@@ -744,27 +952,24 @@ void DroneControlPanel::uav0PoseCallback(const geometry_msgs::PoseStamped::Const
     uav0_current_pose_ = *msg;
 }
 
-// 在 DroneControlPanel::visualKalmanCallback 中修改检测逻辑
+// 改进的视觉检测回调
 void DroneControlPanel::visualKalmanCallback(const geometry_msgs::Pose::ConstPtr& msg)
 {
     visual_kalman_pose_ = *msg;
     visual_last_detection_time_ = ros::Time::now();
     
     // 改进的数据有效性检查
-    bool position_valid = std::isfinite(msg->position.z) && 
-                         std::abs(msg->position.z) > 0.1 && 
-                         std::abs(msg->position.z) < 20.0;
+    bool position_valid = std::isfinite(msg->position.x) && std::isfinite(msg->position.y) && 
+                         std::isfinite(msg->position.z) && 
+                         (std::abs(msg->position.x) > 0.01 || std::abs(msg->position.y) > 0.01 || std::abs(msg->position.z) > 0.1);
     
     bool orientation_valid = std::isfinite(msg->orientation.x) && 
                             std::isfinite(msg->orientation.y) &&
                             (std::abs(msg->orientation.x) > 1.0 || std::abs(msg->orientation.y) > 1.0);
     
-    // 如果position数据无效但orientation数据有效，仍然认为检测到目标
+    // 如果position数据或orientation数据有效，认为检测到目标
     if (position_valid || orientation_valid) {
         visual_target_detected_ = true;
-        // logMessage(QString("视觉目标检测: pos_valid=%1, ori_valid=%2, depth=%3, pixel_x=%4, pixel_y=%5")
-        //     .arg(position_valid).arg(orientation_valid)
-        //     .arg(msg->position.z).arg(msg->orientation.x).arg(msg->orientation.y));
     } else {
         visual_target_detected_ = false;
         logMessage("视觉目标数据无效");
@@ -788,6 +993,15 @@ void DroneControlPanel::updateButtonStates()
     hover_x_spinbox_->setEnabled(is_connected_);
     hover_y_spinbox_->setEnabled(is_connected_);
     hover_yaw_spinbox_->setEnabled(is_connected_);
+    
+    // 拦截控制参数始终可调
+    kp_xy_spinbox_->setEnabled(true);
+    kp_z_spinbox_->setEnabled(true);
+    kp_yaw_spinbox_->setEnabled(true);
+    target_distance_spinbox_->setEnabled(true);
+    max_velocity_spinbox_->setEnabled(true);
+    position_velocity_spinbox_->setEnabled(true);
+    pixel_dead_zone_spinbox_->setEnabled(true);
 }
 
 void DroneControlPanel::updateModeDisplay()
@@ -842,51 +1056,54 @@ void DroneControlPanel::updateStatus()
     // 更新高度和位置
     altitude_label_->setText(QString("%1 m").arg(current_altitude_, 0, 'f', 2));
     
+    // 修复位置显示问题
     if (uav0_current_pose_.header.stamp.toSec() > 0) {
-        position_label_->setText(QString("(%.2f, %.2f, %.2f)")
-            .arg(uav0_current_pose_.pose.position.x)
-            .arg(uav0_current_pose_.pose.position.y)
-            .arg(uav0_current_pose_.pose.position.z));
-    }
-    
-   // 更新视觉状态显示
-if (visual_target_detected_) {
-    visual_status_label_->setText("目标已锁定");
-    setStatusColor(visual_status_label_, "green");
-    
-    // 使用更安全的字符串格式化方法
-    // 显示位置数据
-    if (std::isfinite(visual_kalman_pose_.position.x)) {
-        QString pos_text = QString("(%1, %2, %3)")
-            .arg(visual_kalman_pose_.position.x, 0, 'f', 2)
-            .arg(visual_kalman_pose_.position.y, 0, 'f', 2)
-            .arg(visual_kalman_pose_.position.z, 0, 'f', 2);
-        visual_position_label_->setText(pos_text);
+        position_label_->setText(QString("(%1, %2, %3)")
+            .arg(uav0_current_pose_.pose.position.x, 0, 'f', 2)
+            .arg(uav0_current_pose_.pose.position.y, 0, 'f', 2)
+            .arg(uav0_current_pose_.pose.position.z, 0, 'f', 2));
     } else {
-        visual_position_label_->setText("位置数据无效");
+        position_label_->setText("等待位置数据...");
     }
     
-    // 显示像素偏差
-    QString pixel_text = QString("(%1, %2)")
-        .arg(visual_kalman_pose_.orientation.x, 0, 'f', 0)
-        .arg(visual_kalman_pose_.orientation.y, 0, 'f', 0);
-    visual_pixel_label_->setText(pixel_text);
-    
-    // 显示深度
-    if (std::isfinite(visual_kalman_pose_.position.z)) {
-        QString depth_text = QString("%1 m").arg(visual_kalman_pose_.position.z, 0, 'f', 2);
-        visual_depth_label_->setText(depth_text);
+    // 更新视觉状态显示
+    if (visual_target_detected_) {
+        visual_status_label_->setText("目标已锁定");
+        setStatusColor(visual_status_label_, "green");
+        
+        // 显示位置数据
+        if (std::isfinite(visual_kalman_pose_.position.x)) {
+            QString pos_text = QString("(%1, %2, %3)")
+                .arg(visual_kalman_pose_.position.x, 0, 'f', 2)
+                .arg(visual_kalman_pose_.position.y, 0, 'f', 2)
+                .arg(visual_kalman_pose_.position.z, 0, 'f', 2);
+            visual_position_label_->setText(pos_text);
+        } else {
+            visual_position_label_->setText("位置数据无效");
+        }
+        
+        // 显示像素偏差
+        QString pixel_text = QString("(%1, %2)")
+            .arg(visual_kalman_pose_.orientation.x, 0, 'f', 0)
+            .arg(visual_kalman_pose_.orientation.y, 0, 'f', 0);
+        visual_pixel_label_->setText(pixel_text);
+        
+        // 显示深度
+        if (std::isfinite(visual_kalman_pose_.position.z)) {
+            QString depth_text = QString("%1 m").arg(visual_kalman_pose_.position.z, 0, 'f', 2);
+            visual_depth_label_->setText(depth_text);
+        } else {
+            visual_depth_label_->setText("深度无效");
+        }
+        
     } else {
-        visual_depth_label_->setText("深度无效");
+        visual_status_label_->setText("搜索中");
+        setStatusColor(visual_status_label_, "orange");
+        visual_position_label_->setText("--");
+        visual_pixel_label_->setText("--");
+        visual_depth_label_->setText("--");
+        control_method_label_->setText("--");
     }
-    
-} else {
-    visual_status_label_->setText("搜索中");
-    setStatusColor(visual_status_label_, "orange");
-    visual_position_label_->setText("--");
-    visual_pixel_label_->setText("--");
-    visual_depth_label_->setText("--");
-}
     
     updateButtonStates();
     updateModeDisplay();
@@ -923,34 +1140,64 @@ void DroneControlPanel::load(const rviz::Config& config)
 {
     rviz::Panel::load(config);
     
-    float takeoff_height;
-    if (config.mapGetFloat("takeoff_height", &takeoff_height)) {
-        takeoff_height_spinbox_->setValue(takeoff_height);
+    float value;
+    
+    // 加载基础参数
+    if (config.mapGetFloat("takeoff_height", &value)) {
+        takeoff_height_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("hover_x", &value)) {
+        hover_x_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("hover_y", &value)) {
+        hover_y_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("hover_yaw", &value)) {
+        hover_yaw_spinbox_->setValue(value);
     }
     
-    float hover_x;
-    if (config.mapGetFloat("hover_x", &hover_x)) {
-        hover_x_spinbox_->setValue(hover_x);
+    // 加载拦截控制参数
+    if (config.mapGetFloat("kp_xy", &value)) {
+        kp_xy_spinbox_->setValue(value);
     }
-    
-    float hover_y;
-    if (config.mapGetFloat("hover_y", &hover_y)) {
-        hover_y_spinbox_->setValue(hover_y);
+    if (config.mapGetFloat("kp_z", &value)) {
+        kp_z_spinbox_->setValue(value);
     }
-    
-    float hover_yaw;
-    if (config.mapGetFloat("hover_yaw", &hover_yaw)) {
-        hover_yaw_spinbox_->setValue(hover_yaw);
+    if (config.mapGetFloat("kp_yaw", &value)) {
+        kp_yaw_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("target_distance", &value)) {
+        target_distance_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("max_velocity", &value)) {
+        max_velocity_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("position_velocity", &value)) {
+        position_velocity_spinbox_->setValue(value);
+    }
+    if (config.mapGetFloat("pixel_dead_zone", &value)) {
+        pixel_dead_zone_spinbox_->setValue(value);
     }
 }
 
 void DroneControlPanel::save(rviz::Config config) const
 {
     rviz::Panel::save(config);
+    
+    // 保存基础参数
     config.mapSetValue("takeoff_height", takeoff_height_spinbox_->value());
     config.mapSetValue("hover_x", hover_x_spinbox_->value());
     config.mapSetValue("hover_y", hover_y_spinbox_->value());
     config.mapSetValue("hover_yaw", hover_yaw_spinbox_->value());
+    
+    // 保存拦截控制参数
+    config.mapSetValue("kp_xy", kp_xy_spinbox_->value());
+    config.mapSetValue("kp_z", kp_z_spinbox_->value());
+    config.mapSetValue("kp_yaw", kp_yaw_spinbox_->value());
+    config.mapSetValue("target_distance", target_distance_spinbox_->value());
+    config.mapSetValue("max_velocity", max_velocity_spinbox_->value());
+    config.mapSetValue("position_velocity", position_velocity_spinbox_->value());
+    config.mapSetValue("pixel_dead_zone", pixel_dead_zone_spinbox_->value());
 }
 
 } // namespace drone_control_rviz_plugin

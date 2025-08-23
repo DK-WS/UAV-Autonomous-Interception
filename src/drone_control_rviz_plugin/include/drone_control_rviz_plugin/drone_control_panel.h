@@ -74,6 +74,15 @@ public Q_SLOTS:
     void onHoverPositionYChanged(double y);
     void onHoverYawChanged(double yaw);
     
+    // 新增控制参数回调
+    void onKpXyChanged(double kp);
+    void onKpZChanged(double kp);
+    void onKpYawChanged(double kp);
+    void onTargetDistanceChanged(double distance);
+    void onMaxVelocityChanged(double velocity);
+    void onPositionVelocityChanged(double velocity);
+    void onPixelDeadZoneChanged(double zone);
+    
     // 定时器回调
     void updateStatus();
     void updateFSM();
@@ -152,6 +161,7 @@ private:
     QLabel* visual_position_label_;
     QLabel* visual_pixel_label_;
     QLabel* visual_depth_label_;
+    QLabel* control_method_label_;  // 新增：显示当前控制方法
     
     // 控制组
     QGroupBox* control_group_;
@@ -170,6 +180,16 @@ private:
     QDoubleSpinBox* hover_x_spinbox_;
     QDoubleSpinBox* hover_y_spinbox_;
     QDoubleSpinBox* hover_yaw_spinbox_;
+    
+    // 新增：拦截控制参数组
+    QGroupBox* intercept_params_group_;
+    QDoubleSpinBox* kp_xy_spinbox_;           // 横向比例系数
+    QDoubleSpinBox* kp_z_spinbox_;            // 深度比例系数
+    QDoubleSpinBox* kp_yaw_spinbox_;          // 偏航比例系数
+    QDoubleSpinBox* target_distance_spinbox_; // 期望跟踪距离
+    QDoubleSpinBox* max_velocity_spinbox_;    // 最大速度限制
+    QDoubleSpinBox* position_velocity_spinbox_; // 位置控制时的速度
+    QDoubleSpinBox* pixel_dead_zone_spinbox_;   // 像素死区
     
     // 日志组
     QGroupBox* log_group_;
@@ -195,6 +215,15 @@ private:
     QString current_flight_mode_;
     double current_altitude_;
     int debug_counter_;
+    
+    // 新增：拦截控制参数变量
+    double kp_xy_;
+    double kp_z_;
+    double kp_yaw_;
+    double target_distance_;
+    double max_velocity_;
+    double position_velocity_;
+    double pixel_dead_zone_;
 };
 
 } // namespace drone_control_rviz_plugin
