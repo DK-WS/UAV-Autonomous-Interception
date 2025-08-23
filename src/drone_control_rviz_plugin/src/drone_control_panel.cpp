@@ -492,6 +492,7 @@ void DroneControlPanel::sendVelocityTarget(double vx, double vy, double vz, doub
     uav0_velocity_pub_.publish(msg);
 }
 
+// 修改 calculateVisualInterceptVelocity 函数，处理无效depth的情况
 void DroneControlPanel::calculateVisualInterceptVelocity()
 {
     // 获取视觉检测数据
@@ -499,11 +500,17 @@ void DroneControlPanel::calculateVisualInterceptVelocity()
     double pixel_error_y = visual_kalman_pose_.orientation.y; // 像素偏差 y
     double target_depth = visual_kalman_pose_.position.z;     // 目标深度
     
+    // 如果深度数据无效，使用默认深度或估算深度
+    if (!std::isfinite(target_depth) || target_depth <= 0.001) {
+        target_depth = 2.0; // 使用默认距离2米
+        logMessage("使用默认深度值: 2.0m");
+    }
+    
     // 控制参数
     double kp_xy = 0.002;   // 横向比例系数
     double kp_z = 0.5;      // 深度比例系数  
     double kp_yaw = 0.01;   // 偏航比例系数
-    double target_distance = 2.0; // 期望跟踪距离
+    double target_distance = 0.5; // 期望跟踪距离
     double max_velocity = 2.0;     // 最大速度限制
     
     // 计算期望速度
@@ -737,16 +744,30 @@ void DroneControlPanel::uav0PoseCallback(const geometry_msgs::PoseStamped::Const
     uav0_current_pose_ = *msg;
 }
 
+// 在 DroneControlPanel::visualKalmanCallback 中修改检测逻辑
 void DroneControlPanel::visualKalmanCallback(const geometry_msgs::Pose::ConstPtr& msg)
 {
     visual_kalman_pose_ = *msg;
     visual_last_detection_time_ = ros::Time::now();
     
-    // 检查数据有效性
-    if (std::abs(msg->position.z) > 0.1 && std::abs(msg->position.z) < 20.0) {
+    // 改进的数据有效性检查
+    bool position_valid = std::isfinite(msg->position.z) && 
+                         std::abs(msg->position.z) > 0.1 && 
+                         std::abs(msg->position.z) < 20.0;
+    
+    bool orientation_valid = std::isfinite(msg->orientation.x) && 
+                            std::isfinite(msg->orientation.y) &&
+                            (std::abs(msg->orientation.x) > 1.0 || std::abs(msg->orientation.y) > 1.0);
+    
+    // 如果position数据无效但orientation数据有效，仍然认为检测到目标
+    if (position_valid || orientation_valid) {
         visual_target_detected_ = true;
+        // logMessage(QString("视觉目标检测: pos_valid=%1, ori_valid=%2, depth=%3, pixel_x=%4, pixel_y=%5")
+        //     .arg(position_valid).arg(orientation_valid)
+        //     .arg(msg->position.z).arg(msg->orientation.x).arg(msg->orientation.y));
     } else {
         visual_target_detected_ = false;
+        logMessage("视觉目标数据无效");
     }
 }
 
@@ -828,25 +849,44 @@ void DroneControlPanel::updateStatus()
             .arg(uav0_current_pose_.pose.position.z));
     }
     
-    // 更新视觉状态
-    visual_status_label_->setText(visual_target_detected_ ? "目标已锁定" : "搜索中");
-    setStatusColor(visual_status_label_, visual_target_detected_ ? "green" : "orange");
+   // 更新视觉状态显示
+if (visual_target_detected_) {
+    visual_status_label_->setText("目标已锁定");
+    setStatusColor(visual_status_label_, "green");
     
-    // 更新视觉信息
-    if (visual_target_detected_) {
-        visual_position_label_->setText(QString("(%.2f, %.2f, %.2f)")
-            .arg(visual_kalman_pose_.position.x)
-            .arg(visual_kalman_pose_.position.y)
-            .arg(visual_kalman_pose_.position.z));
-        visual_pixel_label_->setText(QString("(%.0f, %.0f)")
-            .arg(visual_kalman_pose_.orientation.x)
-            .arg(visual_kalman_pose_.orientation.y));
-        visual_depth_label_->setText(QString("%.2f m").arg(visual_kalman_pose_.position.z));
+    // 使用更安全的字符串格式化方法
+    // 显示位置数据
+    if (std::isfinite(visual_kalman_pose_.position.x)) {
+        QString pos_text = QString("(%1, %2, %3)")
+            .arg(visual_kalman_pose_.position.x, 0, 'f', 2)
+            .arg(visual_kalman_pose_.position.y, 0, 'f', 2)
+            .arg(visual_kalman_pose_.position.z, 0, 'f', 2);
+        visual_position_label_->setText(pos_text);
     } else {
-        visual_position_label_->setText("--");
-        visual_pixel_label_->setText("--");
-        visual_depth_label_->setText("--");
+        visual_position_label_->setText("位置数据无效");
     }
+    
+    // 显示像素偏差
+    QString pixel_text = QString("(%1, %2)")
+        .arg(visual_kalman_pose_.orientation.x, 0, 'f', 0)
+        .arg(visual_kalman_pose_.orientation.y, 0, 'f', 0);
+    visual_pixel_label_->setText(pixel_text);
+    
+    // 显示深度
+    if (std::isfinite(visual_kalman_pose_.position.z)) {
+        QString depth_text = QString("%1 m").arg(visual_kalman_pose_.position.z, 0, 'f', 2);
+        visual_depth_label_->setText(depth_text);
+    } else {
+        visual_depth_label_->setText("深度无效");
+    }
+    
+} else {
+    visual_status_label_->setText("搜索中");
+    setStatusColor(visual_status_label_, "orange");
+    visual_position_label_->setText("--");
+    visual_pixel_label_->setText("--");
+    visual_depth_label_->setText("--");
+}
     
     updateButtonStates();
     updateModeDisplay();
