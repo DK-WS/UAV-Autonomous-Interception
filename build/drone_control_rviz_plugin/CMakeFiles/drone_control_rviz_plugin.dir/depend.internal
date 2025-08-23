@@ -88,7 +88,9 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control
  /opt/ros/noetic/include/rviz/rviz_export.h
  /opt/ros/noetic/include/sensor_msgs/BatteryState.h
  /opt/ros/noetic/include/std_msgs/Bool.h
+ /opt/ros/noetic/include/std_msgs/ColorRGBA.h
  /opt/ros/noetic/include/std_msgs/Header.h
+ /opt/ros/noetic/include/visualization_msgs/Marker.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap
@@ -213,6 +215,7 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QProgressBar
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
+ /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTabWidget
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTextEdit
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QVBoxLayout
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QWidget
@@ -338,7 +341,9 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_con
  /opt/ros/noetic/include/rviz/rviz_export.h
  /opt/ros/noetic/include/sensor_msgs/BatteryState.h
  /opt/ros/noetic/include/std_msgs/Bool.h
+ /opt/ros/noetic/include/std_msgs/ColorRGBA.h
  /opt/ros/noetic/include/std_msgs/Header.h
+ /opt/ros/noetic/include/visualization_msgs/Marker.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
  /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap
@@ -465,6 +470,7 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_con
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QProgressBar
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
+ /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTabWidget
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTextEdit
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QVBoxLayout
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QWidget

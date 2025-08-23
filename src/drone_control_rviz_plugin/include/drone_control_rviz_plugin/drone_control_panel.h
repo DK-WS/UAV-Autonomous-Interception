@@ -17,6 +17,7 @@
 #include <QTimer>
 #include <QProgressBar>
 #include <QCheckBox>
+#include <QTabWidget>  // 新增：用于翻页界面
 
 // ROS message includes
 #include <mavros_msgs/State.h>
@@ -29,9 +30,14 @@
 #include <geometry_msgs/TwistStamped.h>
 #include <geometry_msgs/Vector3.h>
 #include <geometry_msgs/Pose.h>
+#include <geometry_msgs/Point.h>
 #include <sensor_msgs/BatteryState.h>
 #include <quadrotor_msgs/TakeoffLand.h>
 #include <std_msgs/Bool.h>
+#include <visualization_msgs/Marker.h>
+
+// STL includes
+#include <vector>
 
 namespace drone_control_rviz_plugin
 {
@@ -68,13 +74,18 @@ public Q_SLOTS:
     void onArmClicked();
     void onDisarmClicked();
     
+    // 轨迹控制回调函数
+    void onClearTrajectoryClicked();
+    void onShowTrajectoryToggled(bool checked);
+    
     // 参数改变回调
     void onTakeoffHeightChanged(double height);
+    void onHoverHeightChanged(double height);
     void onHoverPositionXChanged(double x);
     void onHoverPositionYChanged(double y);
     void onHoverYawChanged(double yaw);
     
-    // 新增控制参数回调
+    // 像素控制参数回调
     void onKpXyChanged(double kp);
     void onKpZChanged(double kp);
     void onKpYawChanged(double kp);
@@ -83,10 +94,22 @@ public Q_SLOTS:
     void onPositionVelocityChanged(double velocity);
     void onPixelDeadZoneChanged(double zone);
     
+    // 速度增益参数回调函数
+    void onKpVxChanged(double kp);
+    void onKpVyChanged(double kp);
+    void onKpVzChanged(double kp);
+    void onKpYawRateChanged(double kp);
+    
+    // 速度增益页面的复制参数回调（新增）
+    void onVelGainMaxVelocityChanged(double velocity);
+    void onVelGainPositionVelocityChanged(double velocity);
+    void onVelGainTargetDistanceChanged(double distance);
+    
     // 定时器回调
     void updateStatus();
     void updateFSM();
     void publishControlCommand();
+    void updateTrajectory();
 
 private:
     // 初始化函数
@@ -108,11 +131,16 @@ private:
     void sendVelocityTarget(double vx, double vy, double vz, double yaw_rate);
     void calculateVisualInterceptVelocity();
     
+    // 轨迹显示函数
+    void publishTrajectoryMarker();
+    void clearTrajectory();
+    
     // 辅助函数
     void updateButtonStates();
     void updateModeDisplay();
     void setStatusColor(QLabel* label, const QString& color);
     void logMessage(const QString& message);
+    void syncParameterValues();  // 新增：同步参数值
 
     // ROS回调函数
     void uav0StateCallback(const mavros_msgs::State::ConstPtr& msg);
@@ -132,6 +160,7 @@ private:
     
     // 发布者
     ros::Publisher uav0_velocity_pub_;
+    ros::Publisher uav0_trajectory_pub_;
     
     // 服务客户端
     ros::ServiceClient uav0_arming_client_;
@@ -142,6 +171,7 @@ private:
     QTimer* status_timer_;
     QTimer* fsm_timer_;
     QTimer* control_timer_;
+    QTimer* trajectory_timer_;
     
     // UI组件
     QVBoxLayout* main_layout_;
@@ -161,7 +191,7 @@ private:
     QLabel* visual_position_label_;
     QLabel* visual_pixel_label_;
     QLabel* visual_depth_label_;
-    QLabel* control_method_label_;  // 新增：显示当前控制方法
+    QLabel* control_method_label_;
     
     // 控制组
     QGroupBox* control_group_;
@@ -173,23 +203,41 @@ private:
     QPushButton* emergency_stop_button_;
     QPushButton* arm_button_;
     QPushButton* disarm_button_;
+    QPushButton* clear_trajectory_button_;
+    QCheckBox* show_trajectory_checkbox_;
     
     // 参数设置组
     QGroupBox* params_group_;
     QDoubleSpinBox* takeoff_height_spinbox_;
+    QDoubleSpinBox* hover_height_spinbox_;
     QDoubleSpinBox* hover_x_spinbox_;
     QDoubleSpinBox* hover_y_spinbox_;
     QDoubleSpinBox* hover_yaw_spinbox_;
     
-    // 新增：拦截控制参数组
-    QGroupBox* intercept_params_group_;
-    QDoubleSpinBox* kp_xy_spinbox_;           // 横向比例系数
-    QDoubleSpinBox* kp_z_spinbox_;            // 深度比例系数
-    QDoubleSpinBox* kp_yaw_spinbox_;          // 偏航比例系数
-    QDoubleSpinBox* target_distance_spinbox_; // 期望跟踪距离
-    QDoubleSpinBox* max_velocity_spinbox_;    // 最大速度限制
-    QDoubleSpinBox* position_velocity_spinbox_; // 位置控制时的速度
-    QDoubleSpinBox* pixel_dead_zone_spinbox_;   // 像素死区
+    // 翻页控制参数组（修改：使用QTabWidget）
+    QGroupBox* control_params_group_;
+    QTabWidget* control_params_tab_;
+    
+    // 像素控制参数页面
+    QWidget* pixel_control_page_;
+    QDoubleSpinBox* kp_xy_spinbox_;
+    QDoubleSpinBox* kp_z_spinbox_;
+    QDoubleSpinBox* kp_yaw_spinbox_;
+    QDoubleSpinBox* target_distance_spinbox_;
+    QDoubleSpinBox* max_velocity_spinbox_;
+    QDoubleSpinBox* position_velocity_spinbox_;
+    QDoubleSpinBox* pixel_dead_zone_spinbox_;
+    
+    // 速度增益参数页面
+    QWidget* velocity_gains_page_;
+    QDoubleSpinBox* kp_vx_spinbox_;
+    QDoubleSpinBox* kp_vy_spinbox_;
+    QDoubleSpinBox* kp_vz_spinbox_;
+    QDoubleSpinBox* kp_yaw_rate_spinbox_;
+    // 复制的参数（新增）
+    QDoubleSpinBox* vel_gain_max_velocity_spinbox_;
+    QDoubleSpinBox* vel_gain_position_velocity_spinbox_;
+    QDoubleSpinBox* vel_gain_target_distance_spinbox_;
     
     // 日志组
     QGroupBox* log_group_;
@@ -216,7 +264,7 @@ private:
     double current_altitude_;
     int debug_counter_;
     
-    // 新增：拦截控制参数变量
+    // 像素控制参数变量
     double kp_xy_;
     double kp_z_;
     double kp_yaw_;
@@ -224,6 +272,17 @@ private:
     double max_velocity_;
     double position_velocity_;
     double pixel_dead_zone_;
+    
+    // 速度增益参数变量
+    double kp_vx_;
+    double kp_vy_;
+    double kp_vz_;
+    double kp_yaw_rate_;
+    
+    // 轨迹显示相关变量
+    std::vector<geometry_msgs::Point> uav0_trajectory_points_;
+    bool show_trajectory_;
+    size_t max_trajectory_points_;
 };
 
 } // namespace drone_control_rviz_plugin

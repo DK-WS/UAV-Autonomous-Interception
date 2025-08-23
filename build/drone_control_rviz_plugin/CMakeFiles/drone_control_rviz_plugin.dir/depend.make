@@ -87,7 +87,9 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/rviz/rviz_export.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/sensor_msgs/BatteryState.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/Bool.h
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/ColorRGBA.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/std_msgs/Header.h
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/visualization_msgs/Marker.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap
@@ -212,6 +214,7 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QProgressBar
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTabWidget
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTextEdit
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QVBoxLayout
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/drone_control_rviz_plugin_autogen/mocs_compilation.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QWidget
@@ -337,7 +340,9 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_con
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/rviz/rviz_export.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/sensor_msgs/BatteryState.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_msgs/Bool.h
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_msgs/ColorRGBA.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/std_msgs/Header.h
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/visualization_msgs/Marker.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /opt/ros/noetic/include/xmlrpcpp/XmlRpcValue.h
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap
@@ -464,6 +469,7 @@ drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_con
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QProgressBar
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
+drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTabWidget
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTextEdit
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QVBoxLayout
 drone_control_rviz_plugin/CMakeFiles/drone_control_rviz_plugin.dir/src/drone_control_panel.cpp.o: /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QWidget

@@ -6,6 +6,18 @@
 
 #IncludeRegexTransform: 
 
+/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/moc_drone_control_panel.cpp
+drone_control_rviz_plugin/drone_control_panel.h
+/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/drone_control_rviz_plugin/drone_control_panel.h
+QtCore/qbytearray.h
+-
+QtCore/qmetatype.h
+-
+
+/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/mocs_compilation.cpp
+SC35XXPBLP/moc_drone_control_panel.cpp
+/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/moc_drone_control_panel.cpp
+
 /home/tj/drone_ws/devel/include/quadrotor_msgs/TakeoffLand.h
 string
 -
@@ -51,6 +63,8 @@ QProgressBar
 -
 QCheckBox
 -
+QTabWidget
+-
 mavros_msgs/State.h
 -
 mavros_msgs/CommandBool.h
@@ -71,11 +85,17 @@ geometry_msgs/Vector3.h
 -
 geometry_msgs/Pose.h
 -
+geometry_msgs/Point.h
+-
 sensor_msgs/BatteryState.h
 -
 quadrotor_msgs/TakeoffLand.h
 -
 std_msgs/Bool.h
+-
+visualization_msgs/Marker.h
+-
+vector
 -
 
 /home/tj/drone_ws/src/drone_control_rviz_plugin/src/drone_control_panel.cpp
@@ -1228,6 +1248,22 @@ ros/builtin_message_traits.h
 ros/message_operations.h
 -
 
+/opt/ros/noetic/include/std_msgs/ColorRGBA.h
+string
+-
+vector
+-
+memory
+-
+ros/types.h
+-
+ros/serialization.h
+-
+ros/builtin_message_traits.h
+-
+ros/message_operations.h
+-
+
 /opt/ros/noetic/include/std_msgs/Header.h
 string
 -
@@ -1242,6 +1278,34 @@ ros/serialization.h
 ros/builtin_message_traits.h
 -
 ros/message_operations.h
+-
+
+/opt/ros/noetic/include/visualization_msgs/Marker.h
+string
+-
+vector
+-
+memory
+-
+ros/types.h
+-
+ros/serialization.h
+-
+ros/builtin_message_traits.h
+-
+ros/message_operations.h
+-
+std_msgs/Header.h
+-
+geometry_msgs/Pose.h
+-
+geometry_msgs/Vector3.h
+-
+std_msgs/ColorRGBA.h
+-
+geometry_msgs/Point.h
+-
+std_msgs/ColorRGBA.h
 -
 
 /opt/ros/noetic/include/xmlrpcpp/XmlRpcDecl.h
@@ -2431,6 +2495,10 @@ qprogressbar.h
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QPushButton
 qpushbutton.h
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qpushbutton.h
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTabWidget
+qtabwidget.h
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabwidget.h
 
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QTextEdit
 qtextedit.h
