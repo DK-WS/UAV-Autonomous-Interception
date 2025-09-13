@@ -6,18 +6,6 @@
 
 #IncludeRegexTransform: 
 
-/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/moc_drone_control_panel.cpp
-drone_control_rviz_plugin/drone_control_panel.h
-/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/drone_control_rviz_plugin/drone_control_panel.h
-QtCore/qbytearray.h
--
-QtCore/qmetatype.h
--
-
-/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/mocs_compilation.cpp
-SC35XXPBLP/moc_drone_control_panel.cpp
-/home/tj/drone_ws/build/drone_control_rviz_plugin/drone_control_rviz_plugin_autogen/SC35XXPBLP/moc_drone_control_panel.cpp
-
 /home/tj/drone_ws/devel/include/quadrotor_msgs/TakeoffLand.h
 string
 -

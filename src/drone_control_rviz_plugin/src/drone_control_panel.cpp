@@ -732,7 +732,7 @@ void DroneControlPanel::sendVelocityTarget(double vx, double vy, double vz, doub
 {
     mavros_msgs::PositionTarget msg;
     msg.header.stamp = ros::Time::now();
-    msg.coordinate_frame = mavros_msgs::PositionTarget::FRAME_LOCAL_NED;
+    msg.coordinate_frame = mavros_msgs::PositionTarget::FRAME_BODY_NED;  // 修改：使用机体坐标系
     
     // 速度控制
     msg.type_mask = mavros_msgs::PositionTarget::IGNORE_PX |
@@ -743,13 +743,14 @@ void DroneControlPanel::sendVelocityTarget(double vx, double vy, double vz, doub
                     mavros_msgs::PositionTarget::IGNORE_AFZ |
                     mavros_msgs::PositionTarget::IGNORE_YAW;
     
-    msg.velocity.x = vx;
-    msg.velocity.y = vy;
-    msg.velocity.z = vz;
-    msg.yaw_rate = yaw_rate;
+    msg.velocity.x = vx;  // 前进/后退 (机体X轴)
+    msg.velocity.y = vy;  // 左/右 (机体Y轴)  
+    msg.velocity.z = vz;  // 上/下 (机体Z轴)
+    msg.yaw_rate = yaw_rate;  // 偏航角速度
     
     uav0_velocity_pub_.publish(msg);
 }
+
 
 void DroneControlPanel::calculateVisualInterceptVelocity()
 {
@@ -767,47 +768,74 @@ void DroneControlPanel::calculateVisualInterceptVelocity()
     double kp_yaw_rate = kp_yaw_rate_;
     
     // 获取视觉检测数据
-    double pixel_error_x = visual_kalman_pose_.orientation.x;
-    double pixel_error_y = visual_kalman_pose_.orientation.y;
-    double target_depth = visual_kalman_pose_.position.z;
-    double relative_x = visual_kalman_pose_.position.x;
-    double relative_y = visual_kalman_pose_.position.y;
+    double pixel_error_x = visual_kalman_pose_.orientation.x;  // 像素偏差 x (水平)
+    double pixel_error_y = visual_kalman_pose_.orientation.y;  // 像素偏差 y (垂直)
+    double target_depth = visual_kalman_pose_.position.z;      // 目标深度
+    double relative_x = visual_kalman_pose_.position.x;        // 相对位置 x (水平)
+    double relative_y = visual_kalman_pose_.position.y;        // 相对位置 y (垂直)
     
-    // 初始化期望速度
-    double desired_vx = 0.0;
-    double desired_vy = 0.0; 
-    double desired_vz = 0.0;
-    double desired_yaw_rate = 0.0;
+    // 初始化期望速度 (机体坐标系)
+    double desired_vx = 0.0;  // 前进/后退
+    double desired_vy = 0.0;  // 左/右
+    double desired_vz = 0.0;  // 上/下
+    double desired_yaw_rate = 0.0;  // 偏航角速度
     
     QString control_method = "悬停";
     
     // 优先级1：使用相对位置向量控制（当位置数据有效时）
     bool position_valid = std::isfinite(relative_x) && std::isfinite(relative_y) && std::isfinite(target_depth) &&
-                         (std::abs(relative_x) > 0.01 || std::abs(relative_y) > 0.01 || std::abs(target_depth) > 0.01);
+                         (std::abs(relative_x) > 0.01 || std::abs(relative_y) > 0.01 || std::abs(target_depth) > 0.1);
     
     if (position_valid) {
         control_method = "位置向量控制+偏航";
         
-        // 计算相对位置的模长
-        double distance = std::sqrt(relative_x*relative_x + relative_y*relative_y + target_depth*target_depth);
+        // 在机体坐标系下进行控制
+        // 注意：这里假设视觉检测的相对位置已经是相对于机体坐标系的
         
-        if (distance > 0.05) {
-            // 归一化方向向量
-            double norm_x = relative_x / distance;
-            double norm_y = relative_y / distance; 
-            double norm_z = target_depth / distance;
-            
-            // 计算期望速度，使用独立增益
-            desired_vx = norm_z * position_velocity * kp_vx;
-            desired_vy = -norm_x * position_velocity * kp_xy * kp_vy;
-            desired_vz = -norm_y * position_velocity * kp_z * kp_vz;
-            
-            // 偏航控制：使用横轴误差作为角速度环输入
-            if (std::isfinite(pixel_error_x)) {
-                desired_yaw_rate = -pixel_error_x * kp_yaw_rate * 0.01;
-            }
+        // 前进/后退控制 (X轴 - 接近目标)
+        if (std::abs(target_depth) > target_distance) {
+            double depth_error = target_depth - target_distance;
+            desired_vx = depth_error * kp_z * kp_vx;
+        }
+        
+        // 左右控制 (Y轴 - 水平跟踪)
+        if (std::abs(relative_x) > 0.05) {  // 死区
+            desired_vy = -relative_x * position_velocity * kp_xy * kp_vy;
+        }
+        
+        // 上下控制 (Z轴 - 垂直跟踪) 
+        if (std::abs(relative_y) > 0.05) {  // 死区
+            desired_vz = -relative_y * position_velocity * kp_z * kp_vz;
+        }
+        
+        // 偏航控制：使用横轴误差作为角速度环输入
+        if (std::isfinite(pixel_error_x) && std::abs(pixel_error_x) > 5.0) {  // 像素死区
+            desired_yaw_rate = -pixel_error_x * kp_yaw_rate * 0.01;
         }
     }
+    // 优先级2：使用像素偏差控制（当没有位置数据但有像素数据时）
+    else if (std::isfinite(pixel_error_x) && std::isfinite(pixel_error_y) &&
+            (std::abs(pixel_error_x) > 5.0 || std::abs(pixel_error_y) > 5.0)) {
+        
+        control_method = "像素偏差控制";
+        
+        // 前进速度（保持一定的接近速度）
+        if (std::isfinite(target_depth) && target_depth > target_distance) {
+            desired_vx = (target_depth - target_distance) * kp_z * kp_vx;
+        } else {
+            desired_vx = 0.2 * kp_vx;  // 缓慢接近
+        }
+        
+        // 左右控制（机体Y轴）
+        desired_vy = -pixel_error_x * kp_xy * kp_vy;
+        
+        // 上下控制（机体Z轴）
+        desired_vz = -pixel_error_y * kp_xy * kp_vz;
+        
+        // 偏航控制
+        desired_yaw_rate = -pixel_error_x * kp_yaw_rate * 0.005;
+    }
+    // 优先级3：没有有效数据时保持悬停
     else {
         control_method = "保持悬停";
         desired_vx = 0.0;
@@ -822,7 +850,7 @@ void DroneControlPanel::calculateVisualInterceptVelocity()
     desired_vz = std::max(-max_velocity, std::min(max_velocity, desired_vz));
     desired_yaw_rate = std::max(-2.0, std::min(2.0, desired_yaw_rate));
     
-    // 发送速度命令
+    // 发送速度命令（机体坐标系）
     sendVelocityTarget(desired_vx, desired_vy, desired_vz, desired_yaw_rate);
     
     // 更新控制方法显示
@@ -830,14 +858,13 @@ void DroneControlPanel::calculateVisualInterceptVelocity()
     
     // 调试信息
     if (debug_counter_++ % 10 == 0) {
-        QString debug_msg = QString("拦截控制[%1]: 像素偏差(%2,%3) 深度%4m 相对位置(%5,%6,%7) 速度(%8,%9,%10) 偏航率%11")
+        QString debug_msg = QString("拦截控制[%1]: 像素偏差(%2,%3) 深度%4m 相对位置(%5,%6) 机体速度(%7,%8,%9) 偏航率%10")
             .arg(control_method)
             .arg(pixel_error_x, 0, 'f', 1)
             .arg(pixel_error_y, 0, 'f', 1)
             .arg(target_depth, 0, 'f', 2)
             .arg(relative_x, 0, 'f', 2)
             .arg(relative_y, 0, 'f', 2)
-            .arg(target_depth, 0, 'f', 2)
             .arg(desired_vx, 0, 'f', 2)
             .arg(desired_vy, 0, 'f', 2)
             .arg(desired_vz, 0, 'f', 2)
